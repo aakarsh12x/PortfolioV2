@@ -24,6 +24,8 @@ export interface EcosystemHandle {
   stop: () => void;
   setDensity: (density: number) => void;
   setReduced: (reduced: boolean) => void;
+  plantFlower: (normalizedX: number) => void;
+  triggerGust: (strength?: number) => void;
   destroy: () => void;
   getStats: () => EcosystemStats;
 }
@@ -56,6 +58,10 @@ export function createEcosystem(
   let staticRendered = false;
   let resizeTimer = 0;
 
+  let pointerX = -9999;
+  let pointerY = -9999;
+  let pointerActive = false;
+
   let atlas: GlyphAtlas | null = null;
   let grid: CellGrid | null = null;
 
@@ -83,7 +89,6 @@ export function createEcosystem(
   function percentile(buf: Float64Array, count: number, pct: number): number {
     if (count === 0) return 0;
     for (let i = 0; i < count; i++) scratchSort[i] = buf[i];
-    // Insertion sort on <= 120 elements (zero allocation)
     for (let i = 1; i < count; i++) {
       const key = scratchSort[i];
       let j = i - 1;
@@ -141,7 +146,7 @@ export function createEcosystem(
       FONT_FAMILY
     );
     grid = new CellGrid(metrics);
-    garden.resize(metrics.cols, metrics.rows, density);
+    garden.resize(metrics.cols, metrics.rows, metrics.width, density);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     staticRendered = false;
   }
@@ -149,6 +154,18 @@ export function createEcosystem(
   function renderFrame(ts: number): void {
     if (!grid || !atlas || !ctx) return;
     const t0 = performance.now();
+    const dtSec =
+      lastFrameTs > 0 ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) * 0.001)) : 0.0167;
+
+    garden.update(
+      dtSec,
+      pointerX,
+      pointerY,
+      pointerActive,
+      grid.metrics.cellW,
+      grid.metrics.cellH,
+      reducedMotion
+    );
 
     grid.clearNext();
     garden.render(grid, noise, ts * 0.001, reducedMotion);
@@ -197,7 +214,21 @@ export function createEcosystem(
     }, 150);
   };
 
+  const onPointerMove = (e: PointerEvent) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    pointerActive = true;
+  };
+
+  const onPointerLeave = () => {
+    pointerActive = false;
+    pointerX = -9999;
+    pointerY = -9999;
+  };
+
   window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerleave", onPointerLeave, { passive: true });
   rebuildSurface();
 
   function start(): void {
@@ -224,7 +255,12 @@ export function createEcosystem(
   function setDensity(nextDensity: number): void {
     density = Math.max(0.25, Math.min(1.5, nextDensity));
     if (grid) {
-      garden.resize(grid.metrics.cols, grid.metrics.rows, density);
+      garden.resize(
+        grid.metrics.cols,
+        grid.metrics.rows,
+        grid.metrics.width,
+        density
+      );
       staticRendered = false;
       if (reducedMotion && !running) {
         renderFrame(performance.now());
@@ -243,6 +279,19 @@ export function createEcosystem(
     }
   }
 
+  function plantFlower(normalizedX: number): void {
+    if (destroyed) return;
+    garden.plantFlower(normalizedX);
+    if (reducedMotion && !running) {
+      renderFrame(performance.now());
+    }
+  }
+
+  function triggerGust(strength?: number): void {
+    if (destroyed || reducedMotion) return;
+    garden.triggerGust(strength);
+  }
+
   function destroy(): void {
     if (destroyed) return;
     destroyed = true;
@@ -252,6 +301,8 @@ export function createEcosystem(
       resizeTimer = 0;
     }
     window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerleave", onPointerLeave);
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
@@ -266,8 +317,9 @@ export function createEcosystem(
     stop,
     setDensity,
     setReduced,
+    plantFlower,
+    triggerGust,
     destroy,
     getStats: () => ({ ...stats }),
   };
 }
-
