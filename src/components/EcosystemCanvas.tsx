@@ -6,26 +6,24 @@ import {
   type EcosystemHandle,
 } from "@/engine/ecosystem";
 
-interface EcosystemCanvasProps {
-  reducedMotion: boolean;
-  density?: number;
-  onEngineReady?: (handle: EcosystemHandle | null) => void;
+const STORAGE_KEY = "portfolio:ascii-mode";
+const MODE_EVENT = "portfolio:ascii-mode-change";
+
+function readReducedMode(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "reduced") return true;
+    if (saved === "on") return false;
+  } catch {
+    // Ignore storage access errors
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function EcosystemCanvas({
-  reducedMotion,
-  density = 1,
-  onEngineReady,
-}: EcosystemCanvasProps) {
+export function EcosystemCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<EcosystemHandle | null>(null);
-  const initialReducedRef = useRef(reducedMotion);
-  const initialDensityRef = useRef(density);
-  const onEngineReadyRef = useRef(onEngineReady);
-
-  useEffect(() => {
-    onEngineReadyRef.current = onEngineReady;
-  }, [onEngineReady]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -38,12 +36,11 @@ export function EcosystemCanvas({
     const mountEngine = () => {
       if (cancelled) return;
       const eco = createEcosystem(canvas, {
-        reducedMotion: initialReducedRef.current,
-        density: initialDensityRef.current,
+        reducedMotion: readReducedMode(),
+        density: 1,
       });
       handleRef.current = eco;
       eco.start();
-      onEngineReadyRef.current?.(eco);
     };
 
     const w = window as Window & {
@@ -60,8 +57,37 @@ export function EcosystemCanvas({
       timeoutHandle = window.setTimeout(mountEngine, 32);
     }
 
+    const syncMode = () => {
+      handleRef.current?.setReduced(readReducedMode());
+    };
+    const onPlant = (e: Event) => {
+      const nx = (e as CustomEvent<number>).detail;
+      handleRef.current?.plantFlower(typeof nx === "number" ? nx : 0.5);
+    };
+    const onGust = () => {
+      handleRef.current?.triggerGust(1.6);
+    };
+    const onAttractor = (e: Event) => {
+      const detail = (e as CustomEvent<{ x: number; y: number }>).detail;
+      handleRef.current?.pulseAttractor(detail?.x ?? 0.5, detail?.y ?? 0.5);
+    };
+
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    mq.addEventListener("change", syncMode);
+    window.addEventListener(MODE_EVENT, syncMode);
+    window.addEventListener("storage", syncMode);
+    window.addEventListener("eco:plant", onPlant);
+    window.addEventListener("eco:gust", onGust);
+    window.addEventListener("eco:attractor", onAttractor);
+
     return () => {
       cancelled = true;
+      mq.removeEventListener("change", syncMode);
+      window.removeEventListener(MODE_EVENT, syncMode);
+      window.removeEventListener("storage", syncMode);
+      window.removeEventListener("eco:plant", onPlant);
+      window.removeEventListener("eco:gust", onGust);
+      window.removeEventListener("eco:attractor", onAttractor);
       if (idleHandle !== null && typeof w.cancelIdleCallback === "function") {
         w.cancelIdleCallback(idleHandle);
       }
@@ -72,19 +98,8 @@ export function EcosystemCanvas({
         handleRef.current.destroy();
         handleRef.current = null;
       }
-      onEngineReadyRef.current?.(null);
     };
   }, []);
-
-  useEffect(() => {
-    initialReducedRef.current = reducedMotion;
-    handleRef.current?.setReduced(reducedMotion);
-  }, [reducedMotion]);
-
-  useEffect(() => {
-    initialDensityRef.current = density;
-    handleRef.current?.setDensity(density);
-  }, [density]);
 
   return (
     <canvas

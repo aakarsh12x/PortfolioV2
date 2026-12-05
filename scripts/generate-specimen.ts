@@ -158,7 +158,7 @@ function renderFrame(cloud: Pt[], angleRad: number): string[] {
         row += RAMP[q];
       }
     }
-    lines.push(row);
+    lines.push(row.trimEnd());
   }
   return lines;
 }
@@ -171,18 +171,22 @@ function main(): void {
     frames.push(renderFrame(cloud, angle));
   }
 
+  const jsonPath = path.resolve(process.cwd(), "public/specimen.json");
+  fs.writeFileSync(jsonPath, JSON.stringify(frames), "utf8");
+
   const outPath = path.resolve(process.cwd(), "src/content/specimen.ts");
   const content = [
     "// Auto-generated 24-frame rotating ASCII botanical specimen.",
+    "// Full 24-frame dataset lives in public/specimen.json to keep initial client JS <= 180KB gz.",
     `export const SPECIMEN_FRAME_COUNT = ${FRAMES};`,
     `export const SPECIMEN_WIDTH = ${WIDTH};`,
     `export const SPECIMEN_HEIGHT = ${HEIGHT};`,
-    `export const SPECIMEN_FRAMES: readonly (readonly string[])[] = ${JSON.stringify(frames, null, 2)} as const;`,
+    `export const SPECIMEN_INITIAL_FRAME: readonly string[] = ${JSON.stringify(frames[0])};`,
     "",
   ].join("\n");
 
   fs.writeFileSync(outPath, content, "utf8");
-  console.log(`Generated ${FRAMES} specimen frames -> src/content/specimen.ts`);
+  console.log(`Generated ${FRAMES} specimen frames -> public/specimen.json & src/content/specimen.ts`);
 }
 
 main();

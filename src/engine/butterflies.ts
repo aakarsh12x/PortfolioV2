@@ -5,65 +5,131 @@ import { createRng, type NoiseField } from "./noise";
 const MAX_BUTTERFLIES = 7;
 const TRAIL_CAP = 12;
 
-// Pre-resolved glyph IDs
 const G_DOT = glyphId(".");
 const G_MIDDOT = glyphId("·");
+const G_COLON = glyphId(":");
+const G_PLUS = glyphId("+");
 const G_SPARK = glyphId("✦");
 
-const MIRROR_CHAR: Record<string, string> = {
-  "/": "\\",
-  "\\": "/",
-  "(": ")",
-  ")": "(",
-  "{": "}",
-  "}": "{",
-  "<": ">",
-  ">": "<",
-};
+const TRAIL_GLYPHS = [G_SPARK, G_PLUS, G_MIDDOT, G_COLON, G_DOT] as const;
 
-function compileHalfFrame(rows: readonly string[]): {
-  w: number;
+interface CompiledFrame {
+  halfW: number; // width of right half-wing including body at col 0
   h: number;
-  rightIds: Uint16Array;
-  leftIds: Uint16Array;
-} {
-  const h = rows.length;
-  const w = rows[0].length;
-  const rightIds = new Uint16Array(w * h);
-  const leftIds = new Uint16Array(w * h);
-  for (let r = 0; r < h; r++) {
-    for (let c = 0; c < w; c++) {
-      const ch = rows[r][c];
-      const rid = ch === " " ? 0 : glyphId(ch);
-      const mCh = MIRROR_CHAR[ch] ?? ch;
-      const lid = mCh === " " ? 0 : glyphId(mCh);
-      rightIds[r * w + c] = rid;
-      leftIds[r * w + c] = lid;
-    }
-  }
-  return { w, h, rightIds, leftIds };
+  glyphs: Uint16Array; // right half-wing glyphs (col 0..halfW-1)
+  mirrorGlyphs: Uint16Array; // mirrored glyphs for left half-wing
+  buckets: Uint8Array; // wing-span gradient offset 0..4
 }
 
-// Large species: 7x4 cells (center body col dx=0, half-wing dx=0..3)
-const LARGE_OPEN = compileHalfFrame(["v\\~)", "|oO)", ":*=/", " \\. "]);
-const LARGE_MID = compileHalfFrame(["v/) ", "|o} ", ":*/ ", " '  "]);
-const LARGE_CLOSED = compileHalfFrame(["^)  ", "|}  ", ":/  ", "    "]);
+/**
+ * Generates high-density, shader-shaded half-wing butterfly silhouettes
+ * using parametric forewing + hindwing lobes, vein ridges, and eyespot stippling,
+ * mirrored cleanly across the body axis.
+ */
+function buildParametricPose(
+  halfW: number,
+  h: number,
+  foldX: number // 1.0 = OPEN, 0.58 = MID, 0.22 = CLOSED
+): CompiledFrame {
+  const glyphs = new Uint16Array(halfW * h);
+  const mirrorGlyphs = new Uint16Array(halfW * h);
+  const buckets = new Uint8Array(halfW * h);
 
-// Small species: 4x2 cells (right half dx=0..1, mirrored to left dx=-1..-2)
-const SMALL_OPEN = compileHalfFrame(["\\)", "/·"]);
-const SMALL_MID = compileHalfFrame(["|)", ":'"]);
-const SMALL_CLOSED = compileHalfFrame(["| ", ": "]);
+  const bodyRowMid = (h - 1) * 0.45;
+  const maxSpan = Math.max(1.5, (halfW - 1) * foldX);
+
+  for (let r = 0; r < h; r++) {
+    const ny = (r - bodyRowMid) / (h * 0.5); // -1 (top) .. +1 (bottom)
+
+    // Center thorax/abdomen along col 0
+    if (Math.abs(ny) < 0.58) {
+      const bodyChar = ny < -0.3 ? "o" : ny < 0.25 ? "8" : "|";
+      const bid = glyphId(bodyChar);
+      glyphs[r * halfW] = bid;
+      mirrorGlyphs[r * halfW] = bid;
+      buckets[r * halfW] = 0;
+    }
+
+    for (let c = 1; c < halfW; c++) {
+      const nx = c / maxSpan; // 0..~1+
+      if (nx > 1.04) continue;
+
+      // Forewing upper lobe (ny in [-0.95, 0.12]) + hindwing lower lobe (ny in [0.02, 0.92])
+      const foreY = (ny + 0.34) / 0.58;
+      const foreReach = 0.95 - foreY * 0.18;
+      const foreDist = Math.hypot(nx / foreReach, foreY);
+
+      const hindY = (ny - 0.42) / 0.48;
+      const hindReach = 0.74 - Math.abs(hindY) * 0.12;
+      const hindDist = Math.hypot(nx / hindReach, hindY);
+
+      const d = Math.min(foreDist, hindDist);
+      if (d > 1.0) continue;
+
+      // Scalloped outer border modulation
+      const edgeRipple = Math.sin(ny * 14) * 0.05;
+      const normD = d + edgeRipple;
+      if (normD > 1.0) continue;
+
+      // Membrane shading: dark translucent inner hollows, bright glowing veins & edges
+      const veinAngle = Math.abs(Math.sin((ny * 2.2 - nx * 1.4) * Math.PI));
+      const eyespot = Math.hypot(nx - 0.55, ny + 0.35) < 0.2;
+      const isEdge = normD > 0.78;
+      const isBodyJoin = nx < 0.22;
+
+      let density = 0;
+      if (isEdge) {
+        density = 0.85 - (normD - 0.78) * 1.4;
+      } else if (eyespot) {
+        density = 0.92;
+      } else if (veinAngle > 0.84 || isBodyJoin) {
+        density = 0.72;
+      } else {
+        // Subtle inner stipple membrane (leaves negative space like the reference image)
+        density = 0.22 + (1 - normD) * 0.26;
+      }
+
+      if (density < 0.18) continue;
+
+      let ch = ".";
+      if (density > 0.88) ch = "@";
+      else if (density > 0.78) ch = "#";
+      else if (density > 0.68) ch = "8";
+      else if (density > 0.58) ch = "X";
+      else if (density > 0.48) ch = "x";
+      else if (density > 0.38) ch = "+";
+      else if (density > 0.28) ch = ":";
+
+      const idx = r * halfW + c;
+      const gid = glyphId(ch);
+      glyphs[idx] = gid;
+      mirrorGlyphs[idx] = gid;
+      // Bucket gradient offset 0..4 along wing span
+      buckets[idx] = Math.min(4, Math.floor(nx * 4.6));
+    }
+  }
+
+  return { halfW, h, glyphs, mirrorGlyphs, buckets };
+}
+
+// Large species: 19x11 cells (halfW = 10, body at col 0, wing cols 1..9 mirrored to -9..-1)
+const LARGE_OPEN = buildParametricPose(10, 11, 1.0);
+const LARGE_MID = buildParametricPose(10, 11, 0.56);
+const LARGE_CLOSED = buildParametricPose(10, 11, 0.24);
+
+// Small species: 11x7 cells (halfW = 6, body at col 0, wing cols 1..5 mirrored to -5..-1)
+const SMALL_OPEN = buildParametricPose(6, 7, 1.0);
+const SMALL_MID = buildParametricPose(6, 7, 0.56);
+const SMALL_CLOSED = buildParametricPose(6, 7, 0.24);
 
 // 4-phase loop: OPEN -> MID -> CLOSED -> MID
 const LARGE_LOOP = [LARGE_OPEN, LARGE_MID, LARGE_CLOSED, LARGE_MID] as const;
 const SMALL_LOOP = [SMALL_OPEN, SMALL_MID, SMALL_CLOSED, SMALL_MID] as const;
 
-const TRAIL_GLYPHS = [G_SPARK, G_MIDDOT, G_DOT] as const;
-
 interface Butterfly {
   active: boolean;
-  species: 0 | 1; // 0 = large (7x4), 1 = small (4x2)
-  layer: 0 | 1 | 2; // 0 = far, 1 = mid, 2 = near
+  species: 0 | 1;
+  layer: 0 | 1 | 2;
   x: number;
   y: number;
   vx: number;
@@ -76,7 +142,6 @@ interface Butterfly {
   baseAlpha: number;
   parallaxFactor: number;
   wingTintOffset: number;
-  // Cubic Bezier waypoint glide state
   bzT: number;
   bzDur: number;
   p0x: number;
@@ -87,7 +152,6 @@ interface Butterfly {
   p2y: number;
   p3x: number;
   p3y: number;
-  // Interaction states (populated in P5, zeroed in P4)
   orbitTimer: number;
   orbitRadius: number;
   orbitAngle: number;
@@ -95,7 +159,6 @@ interface Butterfly {
   fleeVx: number;
   fleeVy: number;
   trailAccum: number;
-  // Ring buffer for <= 12 trail particles (pre-allocated)
   trailHead: number;
   trailX: Float32Array;
   trailY: Float32Array;
@@ -168,7 +231,7 @@ export class ButterflyLayer {
   private pickBezier(b: Butterfly, w: number, h: number): void {
     const padX = w * 0.08;
     const minY = h * 0.1;
-    const maxY = h * 0.8;
+    const maxY = h * 0.78;
     b.p0x = b.x;
     b.p0y = b.y;
     const targetX = padX + this.rng() * (w - padX * 2);
@@ -210,7 +273,6 @@ export class ButterflyLayer {
       }
 
       b.active = true;
-      // Distribute across 3 depth layers (far=0, mid=1, near=2)
       const layer: 0 | 1 | 2 =
         reducedMotion ? (i === 0 ? 0 : 2) : ((i % 3) as 0 | 1 | 2);
       b.layer = layer;
@@ -230,20 +292,18 @@ export class ButterflyLayer {
         b.speed = reducedMotion ? 24 : 70 + this.rng() * 20;
       }
 
-      b.flapHz =
-        reducedMotion
-          ? 2.0
-          : b.species === 0
-            ? 6 + this.rng() * 3.2 // large: 6..9.2 Hz
-            : 10 + this.rng() * 4.0; // small: 10..14 Hz
+      b.flapHz = reducedMotion
+        ? 2.0
+        : b.species === 0
+          ? 6 + this.rng() * 3.2
+          : 10 + this.rng() * 4.0;
       b.bobAmp = b.species === 0 ? 5.5 : 2.8;
       b.flapPhase = this.rng() * Math.PI * 2;
       b.wingTintOffset = i % 3;
 
-      // Distribute across viewport so they never spawn clustered
       const slotX = ((i + 0.25 + this.rng() * 0.5) / targetCount) * viewportW;
       const slotY =
-        viewportH * (0.14 + ((i * 0.31 + this.rng() * 0.25) % 0.64));
+        viewportH * (0.14 + ((i * 0.31 + this.rng() * 0.25) % 0.62));
       b.x = slotX;
       b.y = slotY;
       b.heading = (this.rng() - 0.5) * Math.PI * 2;
@@ -314,19 +374,18 @@ export class ButterflyLayer {
   ): void {
     const w = this.viewportW;
     const h = this.viewportH;
-    const margin = 64;
+    const margin = 80;
 
     if (this.attrTimer > 0) {
       this.attrTimer = Math.max(0, this.attrTimer - dtSec);
     }
 
-    // Check cursor idle orbit (>600ms) -> nearest within 240px (using visual screenY)
     let orbitCandidateIdx = -1;
     if (!reducedMotion && pointerActive && pointerIdleMs > 600) {
       let bestDistSq = 240 * 240;
       for (let i = 0; i < this.activeCount; i++) {
         const b = this.pool[i];
-        if (!b.active || b.orbitTimer < -0.5) continue; // cooldown
+        if (!b.active || b.orbitTimer < -0.5) continue;
         const sy = this.screenY(b, scrollY, h);
         const dx = pointerX - b.x;
         const dy = pointerY - sy;
@@ -338,7 +397,6 @@ export class ButterflyLayer {
       }
     }
 
-    // Fast cursor flee (>1200px/s within 180px)
     const fastFlee = !reducedMotion && pointerActive && pointerSpeed > 1200;
 
     for (let i = 0; i < this.activeCount; i++) {
@@ -346,8 +404,6 @@ export class ButterflyLayer {
       if (!b.active) continue;
 
       const sy = this.screenY(b, scrollY, h);
-
-      // Advance wingbeat phase
       b.flapPhase += dtSec * b.flapHz * Math.PI * 2;
 
       if (b.orbitTimer < 0) {
@@ -364,14 +420,13 @@ export class ButterflyLayer {
           const impulse = 240 * falloff;
           b.fleeVx += (dx / dist) * impulse;
           b.fleeVy += (dy / dist) * impulse;
-          b.orbitTimer = -2.0; // break orbit
+          b.orbitTimer = -2.0;
         }
       }
 
-      // Engage idle orbit on nearest butterfly
       if (i === orbitCandidateIdx && b.orbitTimer === 0) {
-        b.orbitTimer = 2.2 + this.rng() * 1.6; // 2..4s orbit
-        b.orbitRadius = 40 + this.rng() * 30; // 40..70px
+        b.orbitTimer = 2.2 + this.rng() * 1.6;
+        b.orbitRadius = 40 + this.rng() * 30;
         b.orbitAngle = Math.atan2(sy - pointerY, b.x - pointerX);
         b.orbitDir = this.rng() < 0.5 ? 1 : -1;
       }
@@ -385,7 +440,7 @@ export class ButterflyLayer {
         const ty = pointerY + Math.sin(b.orbitAngle) * b.orbitRadius;
         desiredAngle = Math.atan2(ty - sy, tx - b.x);
         if (b.orbitTimer <= 0) {
-          b.orbitTimer = -3.0; // drift-off cooldown before next orbit
+          b.orbitTimer = -3.0;
           this.pickBezier(b, w, h);
         }
       } else if (!reducedMotion && this.attrTimer > 0) {
@@ -395,7 +450,6 @@ export class ButterflyLayer {
           desiredAngle = Math.atan2(dy, dx);
         }
       } else {
-        // Cubic Bezier waypoint glide + noise-driven steering
         b.bzT += dtSec / b.bzDur;
         if (b.bzT >= 1) {
           this.pickBezier(b, w, h);
@@ -418,7 +472,6 @@ export class ButterflyLayer {
         desiredAngle = baseAngle + nSteer * 0.95;
       }
 
-      // Soft separation repulsion so butterflies never cluster
       let sepX = 0;
       let sepY = 0;
       for (let j = 0; j < this.activeCount; j++) {
@@ -428,9 +481,9 @@ export class ButterflyLayer {
         const dx = b.x - other.x;
         const dy = b.y - other.y;
         const dSq = dx * dx + dy * dy;
-        if (dSq > 1 && dSq < 110 * 110) {
+        if (dSq > 1 && dSq < 140 * 140) {
           const d = Math.sqrt(dSq);
-          const push = (1 - d / 110) * 1.4;
+          const push = (1 - d / 140) * 1.5;
           sepX += (dx / d) * push;
           sepY += (dy / d) * push;
         }
@@ -442,7 +495,6 @@ export class ButterflyLayer {
         desiredAngle = Math.atan2(steerY, steerX);
       }
 
-      // Max turn rate clamp
       let delta = desiredAngle - b.heading;
       while (delta > Math.PI) delta -= Math.PI * 2;
       while (delta < -Math.PI) delta += Math.PI * 2;
@@ -451,7 +503,6 @@ export class ButterflyLayer {
       else if (delta < -maxTurn) delta = -maxTurn;
       b.heading += delta;
 
-      // Decay flee impulse smoothly
       b.fleeVx *= Math.exp(-dtSec * 3.5);
       b.fleeVy *= Math.exp(-dtSec * 3.5);
 
@@ -460,7 +511,6 @@ export class ButterflyLayer {
       b.x += b.vx * dtSec;
       b.y += b.vy * dtSec;
 
-      // Soft margin wrap (only when off-screen beyond margin so never snaps on-screen)
       let wrapped = false;
       if (b.x < -margin) {
         b.x = w + margin * 0.75;
@@ -481,7 +531,6 @@ export class ButterflyLayer {
         this.pickBezier(b, w, h);
       }
 
-      // Update pre-allocated trail ring buffer
       for (let t = 0; t < TRAIL_CAP; t++) {
         if (b.trailAge[t] < b.trailLife[t]) {
           b.trailAge[t] += dtSec;
@@ -490,14 +539,14 @@ export class ButterflyLayer {
 
       if (!reducedMotion) {
         b.trailAccum += dtSec;
-        if (b.trailAccum >= 0.085) {
+        if (b.trailAccum >= 0.08) {
           b.trailAccum = 0;
           const idx = b.trailHead;
           b.trailHead = (b.trailHead + 1) % TRAIL_CAP;
           b.trailX[idx] = b.x;
           b.trailY[idx] = b.y + Math.sin(b.flapPhase) * b.bobAmp;
           b.trailAge[idx] = 0;
-          b.trailLife[idx] = 0.6 + ((idx * 17) % 10) * 0.06; // 0.6..1.2s
+          b.trailLife[idx] = 0.6 + ((idx * 17) % 10) * 0.06;
           b.trailGlyph[idx] = TRAIL_GLYPHS[idx % TRAIL_GLYPHS.length];
           b.trailBucket[idx] =
             idx % 3 === 0 ? BUCKET.TRAIL_TEAL : BUCKET.TRAIL_IVORY;
@@ -520,14 +569,14 @@ export class ButterflyLayer {
 
       const parallaxOffsetY = (scrollY * b.parallaxFactor) % totalH;
 
-      // 1. Render particle trails (omitted in reduced mode)
+      // 1. Particle trails
       if (!reducedMotion) {
         for (let t = 0; t < TRAIL_CAP; t++) {
           const age = b.trailAge[t];
           const life = b.trailLife[t];
           if (age >= life || b.trailGlyph[t] === 0) continue;
           const norm = 1 - age / life;
-          const alpha = b.baseAlpha * 0.55 * norm;
+          const alpha = b.baseAlpha * 0.62 * norm;
           if (alpha <= 0.05) continue;
 
           const ty =
@@ -545,96 +594,48 @@ export class ButterflyLayer {
         }
       }
 
-      // 2. Render butterfly sprite (mirrored half-wing frames)
+      // 2. Dense mirrored butterfly silhouette
       const bobY = Math.sin(b.flapPhase) * b.bobAmp;
       const screenY =
         ((b.y + bobY - parallaxOffsetY) % totalH + totalH) % totalH;
       const centerCol = Math.round(b.x / cellW);
-      const topRow = Math.round(screenY / cellH) - (b.species === 0 ? 1 : 0);
 
-      // 4-phase loop: OPEN -> MID -> CLOSED -> MID
       const phaseNorm = ((b.flapPhase / (Math.PI * 2)) % 1 + 1) % 1;
       const poseIdx = Math.floor(phaseNorm * 4) & 3;
+      const frame =
+        b.species === 0 ? LARGE_LOOP[poseIdx] : SMALL_LOOP[poseIdx];
 
-      // Luminance modulation by flap phase (brighter open, slightly dimmer closed)
+      const topRow = Math.round(screenY / cellH) - Math.floor(frame.h * 0.5);
       const flapLum = 0.78 + 0.22 * Math.cos(phaseNorm * Math.PI * 2);
       const alpha = Math.min(1, b.baseAlpha * flapLum);
+      const priority = 30 + b.layer;
 
-      if (b.species === 0) {
-        const frame = LARGE_LOOP[poseIdx];
-        for (let r = 0; r < frame.h; r++) {
-          const row = topRow + r;
-          // Center body column (dx=0)
-          const bodyId = frame.rightIds[r * frame.w];
-          if (bodyId !== 0) {
-            grid.setCell(centerCol, row, bodyId, BUCKET.STEM, alpha, 30 + b.layer);
-          }
-          // Half-wing mirrored horizontally (dx = 1..3 & -1..-3)
-          for (let dx = 1; dx < frame.w; dx++) {
-            const rid = frame.rightIds[r * frame.w + dx];
-            const lid = frame.leftIds[r * frame.w + dx];
-            const spanBucket = Math.min(
-              BUCKET.WING_4,
-              (dx + b.wingTintOffset) % 5
-            );
-            if (rid !== 0) {
-              grid.setCell(
-                centerCol + dx,
-                row,
-                rid,
-                spanBucket,
-                alpha,
-                30 + b.layer
-              );
-            }
-            if (lid !== 0) {
-              grid.setCell(
-                centerCol - dx,
-                row,
-                lid,
-                spanBucket,
-                alpha,
-                30 + b.layer
-              );
-            }
-          }
+      for (let r = 0; r < frame.h; r++) {
+        const row = topRow + r;
+        const rowOff = r * frame.halfW;
+        const bodyId = frame.glyphs[rowOff];
+        if (bodyId !== 0) {
+          grid.setCell(centerCol, row, bodyId, BUCKET.STEM, alpha, priority);
         }
-      } else {
-        // Small 4x2 butterfly: right half at dx=0..1, left mirrored at -1..-2
-        const frame = SMALL_LOOP[poseIdx];
-        for (let r = 0; r < frame.h; r++) {
-          const row = topRow + r;
-          for (let dx = 0; dx < frame.w; dx++) {
-            const rid = frame.rightIds[r * frame.w + dx];
-            const lid = frame.leftIds[r * frame.w + dx];
-            const spanBucket = Math.min(
-              BUCKET.WING_4,
-              (dx * 2 + b.wingTintOffset) % 5
-            );
-            if (rid !== 0) {
-              grid.setCell(
-                centerCol + dx,
-                row,
-                rid,
-                spanBucket,
-                alpha,
-                28 + b.layer
-              );
-            }
-            if (lid !== 0) {
-              grid.setCell(
-                centerCol - 1 - dx,
-                row,
-                lid,
-                spanBucket,
-                alpha,
-                28 + b.layer
-              );
-            }
-          }
+
+        for (let dx = 1; dx < frame.halfW; dx++) {
+          const gid = frame.glyphs[rowOff + dx];
+          if (gid === 0) continue;
+          const spanBucket = Math.min(
+            BUCKET.WING_4,
+            (frame.buckets[rowOff + dx] + b.wingTintOffset) % 5
+          );
+          grid.setCell(centerCol + dx, row, gid, spanBucket, alpha, priority);
+          grid.setCell(
+            centerCol - dx,
+            row,
+            frame.mirrorGlyphs[rowOff + dx],
+            spanBucket,
+            alpha,
+            priority
+          );
         }
       }
     }
   }
 }
-

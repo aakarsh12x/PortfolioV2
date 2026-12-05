@@ -32,23 +32,29 @@ export function Playground({
         : 0.5;
     setPlantedCols((prev) => [...prev.slice(-11), Math.round(normX * 22)]);
     onPlantFlower?.(normX);
+    window.dispatchEvent(new CustomEvent("eco:plant", { detail: normX }));
   };
 
   const handleKeyboardPlant = () => {
     const normX = 0.12 + ((plantedCols.length * 0.19 + 0.15) % 0.76);
     setPlantedCols((prev) => [...prev.slice(-11), Math.round(normX * 22)]);
     onPlantFlower?.(normX);
+    window.dispatchEvent(new CustomEvent("eco:plant", { detail: normX }));
   };
 
   const handleGust = () => {
     setGustCount((c) => c + 1);
     onPulseWind?.();
+    window.dispatchEvent(new Event("eco:gust"));
   };
 
   const handleWingPulse = () => {
     setWingIdx((i) => (i + 1) % WING_FRAMES.length);
     setPulseCount((c) => c + 1);
     onPulseAttractor?.(0.5, 0.52);
+    window.dispatchEvent(
+      new CustomEvent("eco:attractor", { detail: { x: 0.5, y: 0.52 } })
+    );
   };
 
   const plotLine = Array.from({ length: 24 }, (_, idx) =>

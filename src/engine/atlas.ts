@@ -33,7 +33,7 @@ export const BUCKET_COLORS: readonly string[] = [
   "#A78BFA", // 2: wing-b
   "#D39AE7", // 3: wing-b -> wing-c
   "#F9A8D4", // 4: wing-c
-  "#345944", // 5: foliage deep
+  "#2F523E", // 5: foliage deep
   "#4F7F63", // 6: --leaf-a
   "#669376", // 7: foliage mid
   "#7FA88A", // 8: --leaf-b
@@ -46,47 +46,40 @@ export const BUCKET_COLORS: readonly string[] = [
   "#EDEAE3", // 15: trail ivory
 ];
 
-// Index 0 is reserved for empty cell; indices 1..N map to glyph characters.
+// Index 0 is reserved for empty cell; indices 1..N map to shader-density & botanical glyphs.
 export const GLYPHS: readonly string[] = [
   " ", // 0 empty
-  "/", // 1
-  "\\", // 2
-  "|", // 3
-  ")", // 4
-  "(", // 5
-  "~", // 6
-  "^", // 7
-  ",", // 8
-  ".", // 9
-  ":", // 10
-  "-", // 11
-  "=", // 12
-  "+", // 13
-  "*", // 14
-  "#", // 15
-  "%", // 16
-  "@", // 17
-  "·", // 18
-  "✦", // 19
-  "❀", // 20
-  "✿", // 21
-  "⚘", // 22
-  "_", // 23
-  "`", // 24
-  "'", // 25
-  "v", // 26
-  "w", // 27
-  "V", // 28
-  "W", // 29
-  "M", // 30
-  "Y", // 31
-  "o", // 32
-  "O", // 33
-  "(", // 34 alias if needed
-  "{", // 35
-  "}", // 36
-  "<", // 37
-  ">", // 38
+  ".", // 1
+  ",", // 2
+  ":", // 3
+  ";", // 4
+  "-", // 5
+  "=", // 6
+  "+", // 7
+  "*", // 8
+  "x", // 9
+  "X", // 10
+  "8", // 11
+  "S", // 12
+  "%", // 13
+  "#", // 14
+  "@", // 15
+  "0", // 16
+  "/", // 17
+  "\\", // 18
+  "|", // 19
+  ")", // 20
+  "(", // 21
+  "~", // 22
+  "^", // 23
+  "·", // 24
+  "✦", // 25
+  "❀", // 26
+  "✿", // 27
+  "⚘", // 28
+  "v", // 29
+  "o", // 30
+  "O", // 31
 ];
 
 const GLYPH_MAP = new Map<string, number>();
@@ -125,8 +118,9 @@ export function createGlyphAtlas(
 
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const fontSize = Math.max(9, Math.round(cellH * 0.72 * dpr));
-    ctx.font = `400 ${fontSize}px ${fontFamily}`;
+    // Tightly packed glyph sizing for dense shader-like ASCII texture
+    const fontSize = Math.max(8, Math.round(cellH * 0.92 * dpr));
+    ctx.font = `500 ${fontSize}px ${fontFamily}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -153,4 +147,3 @@ export function createGlyphAtlas(
     },
   };
 }
-

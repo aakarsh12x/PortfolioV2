@@ -1,30 +1,4 @@
-"use client";
-
-import { useMemo, useState } from "react";
 import { PROJECTS, type ProjectEntry } from "@/content/projects";
-
-const SHIFT_MAP: Record<string, string> = {
-  ".": ":",
-  ":": "-",
-  "-": "=",
-  "=": "+",
-  "+": "*",
-  "*": "#",
-  "#": "%",
-  "%": "@",
-  "@": "✦",
-};
-
-function shiftThumbRamp(lines: readonly string[]): string[] {
-  return lines.map((line) => {
-    let out = "";
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      out += SHIFT_MAP[ch] ?? ch;
-    }
-    return out;
-  });
-}
 
 // Asymmetric bento spans across 4 cards (7 + 5, 5 + 7 on md+)
 const BENTO_SPAN = [
@@ -41,14 +15,10 @@ function ProjectCard({
   project: ProjectEntry;
   index: number;
 }) {
-  const [hovered, setHovered] = useState(false);
-  const shiftedThumb = useMemo(() => shiftThumbRamp(project.thumb), [project.thumb]);
   const spanClass = BENTO_SPAN[index % BENTO_SPAN.length];
 
   return (
     <article
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       className={`editorial-surface group flex flex-col justify-between p-4 transition-colors hover:border-[var(--stem)] sm:p-6 ${spanClass}`}
     >
       <div>
@@ -76,21 +46,17 @@ function ProjectCard({
         >
           <pre
             aria-label={`ASCII dithered preview for ${project.title}`}
-            className="font-mono-ui select-none overflow-hidden text-[7.8px] leading-[1.12] transition-colors duration-300 sm:text-[9.5px]"
-            style={{
-              color: hovered ? "var(--text)" : "var(--stem)",
-            }}
+            className="font-mono-ui select-none overflow-hidden text-[7.8px] leading-[1.12] text-[var(--stem)] transition-[color,filter] duration-300 group-hover:text-[var(--text)] group-hover:brightness-110 sm:text-[9.5px]"
           >
-            {(hovered ? shiftedThumb : project.thumb).join("\n")}
+            {project.thumb.join("\n")}
           </pre>
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 h-5 opacity-0 transition-all duration-500 group-hover:opacity-100"
+            className="pointer-events-none absolute inset-x-0 top-0 h-6 translate-y-0 opacity-0 transition-all duration-500 group-hover:translate-y-[140px] group-hover:opacity-100"
             style={{
-              top: hovered ? "84%" : "0%",
               background:
-                "linear-gradient(to bottom, transparent, rgba(127, 168, 138, 0.16), transparent)",
+                "linear-gradient(to bottom, transparent, rgba(127, 168, 138, 0.18), transparent)",
             }}
           />
         </div>

@@ -23,18 +23,19 @@ export function computeGridMetrics(
   const h = Math.max(240, Math.floor(viewportH));
   const isMobile = w < 768;
 
-  let cellW = isMobile ? 12 : 10;
-  let cellH = isMobile ? 20 : 18;
+  // Fine-grained dense monospace grid (capped <= 25,000 cells)
+  let cellW = isMobile ? 7 : 6;
+  let cellH = isMobile ? 11 : 10;
 
-  let cols = Math.max(16, Math.floor(w / cellW));
-  let rows = Math.max(12, Math.floor(h / cellH));
+  let cols = Math.max(24, Math.floor(w / cellW));
+  let rows = Math.max(16, Math.floor(h / cellH));
 
   if (cols * rows > MAX_CELLS) {
     const scale = Math.sqrt((cols * rows) / MAX_CELLS);
     cellW = Math.ceil(cellW * scale);
     cellH = Math.ceil(cellH * scale);
-    cols = Math.max(16, Math.floor(w / cellW));
-    rows = Math.max(12, Math.floor(h / cellH));
+    cols = Math.max(24, Math.floor(w / cellW));
+    rows = Math.max(16, Math.floor(h / cellH));
   }
 
   return {

@@ -1,15 +1,35 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE_INFO } from "@/content/site";
 import {
   SPECIMEN_FRAME_COUNT,
-  SPECIMEN_FRAMES,
+  SPECIMEN_INITIAL_FRAME,
 } from "@/content/specimen";
 
 export function AboutSpecimen() {
   const [frameIndex, setFrameIndex] = useState(0);
+  const [frames, setFrames] = useState<readonly (readonly string[])[]>([
+    SPECIMEN_INITIAL_FRAME,
+  ]);
   const dragStartRef = useRef<{ x: number; startFrame: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/specimen.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: string[][] | null) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setFrames(data);
+        }
+      })
+      .catch(() => {
+        // Keep initial frame if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const stepFrame = (delta: number) => {
     setFrameIndex(
@@ -48,7 +68,7 @@ export function AboutSpecimen() {
     }
   };
 
-  const frame = SPECIMEN_FRAMES[frameIndex];
+  const frame = frames[frameIndex % frames.length] ?? SPECIMEN_INITIAL_FRAME;
   const annotations = SITE_INFO.about.specimenAnnotations;
 
   return (
@@ -177,9 +197,9 @@ export function AboutSpecimen() {
           </div>
 
           {/* Mobile / semantic accessible annotation list */}
-          <dl className="mt-4 grid grid-cols-1 gap-2 sm:sr-only">
+          <ul className="mt-4 grid grid-cols-1 gap-2 sm:sr-only">
             {annotations.map((item) => (
-              <div
+              <li
                 key={item.id}
                 className="flex items-start gap-2 border-t pt-2"
                 style={{ borderColor: "var(--hairline)" }}
@@ -192,16 +212,16 @@ export function AboutSpecimen() {
                   ├─
                 </span>
                 <div>
-                  <dt className="font-mono-ui text-xs italic text-[var(--text)]">
+                  <div className="font-mono-ui text-xs italic text-[var(--text)]">
                     {item.latin}
-                  </dt>
-                  <dd className="font-mono-ui text-[11px] text-[var(--text-dim)]">
+                  </div>
+                  <div className="font-mono-ui text-[11px] text-[var(--text-dim)]">
                     {item.skill}
-                  </dd>
+                  </div>
                 </div>
-              </div>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
 
         {/* Right: Bio, Design Philosophy, Stack */}
