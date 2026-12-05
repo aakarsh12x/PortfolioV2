@@ -1,31 +1,32 @@
-"use client";
-
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { Experience } from "@/components/Experience";
-import { Achievements } from "@/components/Achievements";
-import { Skills } from "@/components/Skills";
-import { Projects } from "@/components/Projects";
-import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { Work } from "@/components/Work";
+import { AboutSpecimen } from "@/components/AboutSpecimen";
+import { Playground } from "@/components/Playground";
+import { FooterContact } from "@/components/FooterContact";
 
 export default function Home() {
   return (
-    <SmoothScroll>
-      <main
-        className="min-h-screen antialiased lg:cursor-none overflow-x-hidden"
-        style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)" }}
+    <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <a
+        href="#main-content"
+        className="font-mono-ui sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-[var(--text)] focus:bg-[var(--bg)] focus:px-3 focus:py-2 focus:text-xs"
       >
-        <Navbar />
+        Skip to content
+      </a>
+
+      <Navbar />
+
+      <main id="main-content" className="relative z-10">
         <Hero />
-        <Experience />
-        <Achievements />
-        <Skills />
-        <Projects />
-        <Contact />
-        <Footer />
+        <Work />
+        <AboutSpecimen />
+        <Playground />
       </main>
-    </SmoothScroll>
+
+      <div className="relative z-10">
+        <FooterContact />
+      </div>
+    </div>
   );
 }

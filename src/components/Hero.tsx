@@ -1,80 +1,105 @@
-"use client";
+import { SITE_INFO } from "@/content/site";
 
-import Image from "next/image";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import type { MouseEvent } from "react";
-import { useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
-import { Magnetic } from "./ui/Magnetic";
+const H_RULE = "─".repeat(120);
+const V_RAIL = Array.from({ length: 18 }, () => "│");
 
-gsap.registerPlugin(ScrollTrigger);
+export function Hero() {
+  return (
+    <section
+      id="top"
+      aria-labelledby="hero-heading"
+      className="relative mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col justify-center px-4 py-16 sm:px-6 sm:py-24"
+    >
+      <div className="hero-vignette relative max-w-4xl px-2 py-8 sm:px-6 sm:py-12">
+        <p
+          className="font-mono-ui mb-6 text-xs uppercase tracking-[0.14em]"
+          style={{ color: "var(--leaf-b)" }}
+        >
+          {SITE_INFO.heroBadge}
+        </p>
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-const lineVariants = {
-    hidden: { y: "110%" },
-    visible: (delay: number) => ({ y: 0, transition: { duration: 0.9, delay, ease: EASE } }),
-};
+        {/* Thin ASCII box-drawing frame */}
+        <div className="relative" style={{ color: "var(--stem)" }}>
+          <div
+            aria-hidden="true"
+            className="font-mono-ui flex select-none items-center text-xs leading-none"
+          >
+            <span className="shrink-0">┌</span>
+            <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+              {H_RULE}
+            </span>
+            <span className="shrink-0">┐</span>
+          </div>
 
-export const Hero = () => {
-    const reduceMotion = useSafeReducedMotion();
-    const sectionRef = useRef<HTMLElement>(null);
-    const portraitX = useMotionValue(0);
-    const portraitY = useMotionValue(0);
-    const smoothX = useSpring(portraitX, { stiffness: 110, damping: 20, mass: 0.6 });
-    const smoothY = useSpring(portraitY, { stiffness: 110, damping: 20, mass: 0.6 });
-
-    const movePortrait = (event: MouseEvent<HTMLElement>) => {
-        if (reduceMotion) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        portraitX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 12);
-        portraitY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 12);
-    };
-    const resetPortrait = () => { portraitX.set(0); portraitY.set(0); };
-
-
-
-    return (
-        <section ref={sectionRef} id="home" className="hero-stage" aria-labelledby="hero-title" onMouseMove={movePortrait} onMouseLeave={resetPortrait}>
-            <div className="hero-stage__wash" aria-hidden="true" />
-            <div className="hero-shell">
-                <div className="hero-composition">
-                    <motion.figure className="hero-portrait"
-                        initial={reduceMotion ? false : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 1.1, delay: 0.2, ease: EASE }}>
-                        <div className="hero-portrait__offset" aria-hidden="true" />
-                        <motion.div className="hero-portrait__frame" style={{ x: smoothX, y: smoothY }}
-                            initial={reduceMotion ? false : { clipPath: "inset(100% 0 0 0)" }}
-                            animate={{ clipPath: "inset(0% 0 0 0)" }}
-                            transition={{ duration: 1.1, delay: 0.2, ease: EASE }}>
-                            <Image src="/profile.jpg" alt="Aakarsh Singh in profile" fill priority sizes="(max-width: 768px) 82vw, 42vw" className="hero-portrait__image" />
-                            <div className="hero-portrait__tone" aria-hidden="true" />
-                        </motion.div>
-                        <div className="hero-portrait__stamp" aria-hidden="true"><span>Product</span><span>Systems</span><span>Scale</span></div>
-                        <figcaption>Aakarsh Singh / Full-Stack &amp; AI Engineer</figcaption>
-                    </motion.figure>
-
-                    <h1 id="hero-title" className="hero-title">
-                        <span className="hero-line"><motion.span custom={0.22} variants={lineVariants} initial={reduceMotion ? false : "hidden"} animate="visible">I build</motion.span></span>
-                        <span className="hero-line"><motion.span custom={0.31} variants={lineVariants} initial={reduceMotion ? false : "hidden"} animate="visible">products</motion.span></span>
-                        <span className="hero-line hero-line--cut"><motion.span custom={0.4} variants={lineVariants} initial={reduceMotion ? false : "hidden"} animate="visible">people</motion.span></span>
-                        <span className="hero-line hero-line--accent"><motion.span custom={0.49} variants={lineVariants} initial={reduceMotion ? false : "hidden"} animate="visible">actually use.</motion.span></span>
-                    </h1>
-
-                    <motion.div className="hero-intro" initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.75, ease: EASE }}>
-                        <p>Full-stack and AI engineer building resilient software and high-scale backends powering over <strong>7.5 million active users</strong>.</p>
-                        <div className="hero-actions">
-                            <Magnetic><a href="#experience" className="hero-action hero-action--primary">Selected experience <ArrowDownRight aria-hidden="true" /></a></Magnetic>
-                            <Magnetic><a href="#contact" className="hero-action hero-action--text">Discuss a role <ArrowUpRight aria-hidden="true" /></a></Magnetic>
-                        </div>
-                    </motion.div>
-                </div>
-
+          <div className="relative flex items-stretch">
+            <div
+              aria-hidden="true"
+              className="font-mono-ui flex w-[1ch] shrink-0 select-none flex-col overflow-hidden text-xs leading-[0.82]"
+            >
+              {V_RAIL.map((ch, i) => (
+                <span key={i}>{ch}</span>
+              ))}
             </div>
-        </section>
-    );
-};
+
+            <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-10">
+              <h1
+                id="hero-heading"
+                className="font-serif-display text-[clamp(3rem,9vw,5.75rem)] font-normal leading-[0.95] text-[var(--text)]"
+              >
+                {SITE_INFO.name}
+              </h1>
+              <p
+                className="font-mono-ui mt-5 max-w-[60ch] text-xs leading-relaxed sm:text-sm"
+                style={{ color: "var(--text-dim)" }}
+              >
+                {SITE_INFO.heroSubhead}
+              </p>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="font-mono-ui flex w-[1ch] shrink-0 select-none flex-col overflow-hidden text-xs leading-[0.82]"
+            >
+              {V_RAIL.map((ch, i) => (
+                <span key={i}>{ch}</span>
+              ))}
+            </div>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="font-mono-ui flex select-none items-center text-xs leading-none"
+          >
+            <span className="shrink-0">└</span>
+            <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+              {H_RULE}
+            </span>
+            <span className="shrink-0">┘</span>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-6">
+          <a
+            href="#work"
+            className="font-mono-ui inline-flex items-center gap-2 border px-4 py-2.5 text-xs uppercase tracking-[0.1em] transition-colors hover:border-[var(--stem)] hover:text-[var(--text)] sm:text-sm"
+            style={{
+              borderColor: "var(--hairline)",
+              backgroundColor: "var(--surface)",
+              color: "var(--text)",
+            }}
+          >
+            <span>{SITE_INFO.heroCta}</span>
+            <span aria-hidden="true" className="blink-cursor" />
+          </a>
+
+          <span
+            className="font-mono-ui text-xs uppercase tracking-[0.12em]"
+            style={{ color: "var(--text-dim)" }}
+          >
+            SYSTEMS · REAL-TIME · INTERFACES
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
