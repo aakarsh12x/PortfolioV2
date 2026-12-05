@@ -93,7 +93,7 @@ export function Navbar({ onModeChange }: NavbarProps) {
         >
           <pre
             aria-hidden="true"
-            className="font-mono-ui select-none text-[6.5px] leading-[1.08] tracking-tight transition-colors group-hover:text-[var(--text)] sm:text-[7.5px]"
+            className="font-mono-ui select-none text-[11px] leading-[1.0] transition-colors group-hover:text-[var(--text)]"
             style={{ color: "var(--stem)" }}
           >
             {SITE_INFO.monogram.join("\n")}
@@ -107,7 +107,7 @@ export function Navbar({ onModeChange }: NavbarProps) {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="font-mono-ui text-[11px] uppercase tracking-[0.12em] text-[var(--text-dim)] transition-colors hover:text-[var(--text)] sm:text-xs"
+                  className="mono-micro text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
                 >
                   {item.label}
                 </a>
@@ -122,7 +122,7 @@ export function Navbar({ onModeChange }: NavbarProps) {
             aria-label={`ASCII animation mode: currently ${
               mode === "on" ? "ON" : "REDUCED"
             }. Activate to switch.`}
-            className="font-mono-ui cursor-pointer border px-2.5 py-1.5 text-[11px] uppercase tracking-[0.08em] transition-colors sm:text-xs"
+            className="mono-micro cursor-pointer border px-2.5 py-1.5 transition-colors"
             style={{
               borderColor: "var(--hairline)",
               backgroundColor: "var(--surface)",

@@ -1,22 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { fontDisplay, fontLabel, fontMono } from "./fonts-v4";
 import "./globals.css";
 import JsonLd from "@/components/JsonLd";
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Aakarsh Singh — Full-Stack & Real-Time Systems Engineer",
@@ -54,10 +39,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body
-        className={`${instrumentSerif.variable} ${jetbrainsMono.variable} min-h-screen antialiased`}
-      >
+    <html
+      lang="en"
+      className={`dark ${fontDisplay.variable} ${fontMono.variable} ${fontLabel.variable}`}
+    >
+      <body className="min-h-screen antialiased">
         <JsonLd />
         {children}
       </body>

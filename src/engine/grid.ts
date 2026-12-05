@@ -1,4 +1,4 @@
-import { BUCKET_COUNT, type GlyphAtlas } from "./atlas";
+import { BUCKET_COUNT, BUCKET_LUMA, type GlyphAtlas } from "./atlas";
 
 const MAX_CELLS = 25_000;
 const ALPHA_STEPS = 16;
@@ -14,26 +14,39 @@ export interface GridMetrics {
   dpr: number;
 }
 
+export interface CoverageMetrics {
+  bottomNonEmptyRatio: number;
+  midMarginNonEmptyRatio: number;
+  heroValleyNonEmptyRatio: number;
+  maxAvoidLuminance: number;
+}
+
 export function computeGridMetrics(
   viewportW: number,
   viewportH: number,
-  dpr: number
+  dpr: number,
+  monoAspectRatio = 0.636
 ): GridMetrics {
   const w = Math.max(320, Math.floor(viewportW));
   const h = Math.max(240, Math.floor(viewportH));
+  const safeDpr = Math.min(2, Math.max(1, dpr));
   const isMobile = w < 768;
 
-  // Fine-grained dense monospace grid (capped <= 25,000 cells)
-  let cellW = isMobile ? 7 : 6;
-  let cellH = isMobile ? 11 : 10;
+  // Derive cell dimensions from measured monospace advance ratio and snap to whole device pixels
+  let rawH = isMobile ? 11 : 10;
+  let rawW = rawH * monoAspectRatio;
+  let cellH = Math.round(rawH * safeDpr) / safeDpr;
+  let cellW = Math.max(5, Math.round(rawW * safeDpr) / safeDpr);
 
   let cols = Math.max(24, Math.floor(w / cellW));
   let rows = Math.max(16, Math.floor(h / cellH));
 
   if (cols * rows > MAX_CELLS) {
     const scale = Math.sqrt((cols * rows) / MAX_CELLS);
-    cellW = Math.ceil(cellW * scale);
-    cellH = Math.ceil(cellH * scale);
+    rawH = Math.ceil(rawH * scale);
+    rawW = rawH * monoAspectRatio;
+    cellH = Math.round(rawH * safeDpr) / safeDpr;
+    cellW = Math.max(5, Math.round(rawW * safeDpr) / safeDpr);
     cols = Math.max(24, Math.floor(w / cellW));
     rows = Math.max(16, Math.floor(h / cellH));
   }
@@ -46,7 +59,7 @@ export function computeGridMetrics(
     cellH,
     width: w,
     height: h,
-    dpr: Math.min(2, Math.max(1, dpr)),
+    dpr: safeDpr,
   };
 }
 
@@ -61,7 +74,13 @@ export class CellGrid {
   nextAlpha: Uint8Array;
   nextPriority: Uint8Array;
 
-  // Pre-allocated dirty queues per color bucket (zero frame-loop allocations)
+  // Text-safety mask: 1 where cell lies inside a [data-ascii-avoid] rect
+  avoidMask: Uint8Array;
+  // Hero valley mask: center 55% width, above 40% height (top 40%..60% clear)
+  valleyColStart: number;
+  valleyColEnd: number;
+  valleyRowEnd: number;
+
   private bucketQueues: Uint32Array[];
   private bucketCounts: Uint32Array;
   private clearQueue: Uint32Array;
@@ -79,6 +98,11 @@ export class CellGrid {
     this.nextBucket = new Uint8Array(n);
     this.nextAlpha = new Uint8Array(n);
     this.nextPriority = new Uint8Array(n);
+    this.avoidMask = new Uint8Array(n);
+
+    this.valleyColStart = Math.floor(metrics.cols * 0.225);
+    this.valleyColEnd = Math.ceil(metrics.cols * 0.775);
+    this.valleyRowEnd = Math.floor(metrics.rows * 0.6);
 
     this.bucketQueues = Array.from(
       { length: BUCKET_COUNT },
@@ -86,6 +110,33 @@ export class CellGrid {
     );
     this.bucketCounts = new Uint32Array(BUCKET_COUNT);
     this.clearQueue = new Uint32Array(n);
+  }
+
+  updateAvoidMask(rects: readonly DOMRect[]): void {
+    this.avoidMask.fill(0);
+    const { cols, rows, cellW, cellH } = this.metrics;
+    for (let r = 0; r < rects.length; r++) {
+      const rect = rects[r];
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      const c0 = Math.max(0, Math.floor(rect.left / cellW));
+      const c1 = Math.min(cols - 1, Math.floor(rect.right / cellW));
+      const r0 = Math.max(0, Math.floor(rect.top / cellH));
+      const r1 = Math.min(rows - 1, Math.floor(rect.bottom / cellH));
+      for (let row = r0; row <= r1; row++) {
+        const base = row * cols;
+        for (let col = c0; col <= c1; col++) {
+          this.avoidMask[base + col] = 1;
+        }
+      }
+    }
+  }
+
+  isHeroValley(col: number, row: number): boolean {
+    return (
+      row < this.valleyRowEnd &&
+      col >= this.valleyColStart &&
+      col < this.valleyColEnd
+    );
   }
 
   clearNext(): void {
@@ -110,9 +161,17 @@ export class CellGrid {
     const idx = row * cols + col;
     if (priority < this.nextPriority[idx]) return;
 
+    let effAlpha = alpha;
+    // Enforce readability under [data-ascii-avoid] rects (luminance <= 0.18)
+    if (this.avoidMask[idx] === 1) {
+      // Keep hero valley clean and cap any faint pass-through to <= 0.16 luminance
+      if (priority < 25) return; // suppress flora inside avoid rects
+      effAlpha = Math.min(effAlpha, 0.16);
+    }
+
     const alphaQ = Math.max(
       1,
-      Math.min(ALPHA_STEPS, Math.round(alpha * ALPHA_STEPS))
+      Math.min(ALPHA_STEPS, Math.round(effAlpha * ALPHA_STEPS))
     );
     this.nextGlyph[idx] = glyph;
     this.nextBucket[idx] = bucket & 15;
@@ -120,11 +179,64 @@ export class CellGrid {
     this.nextPriority[idx] = priority;
   }
 
-  /**
-   * Diffs prev and next buffers and redraws ONLY changed cells,
-   * batched by <= 16 color buckets using atlas drawImage.
-   * Returns number of dirty cells updated this frame.
-   */
+  computeCoverage(): CoverageMetrics {
+    const { cols, rows } = this.metrics;
+    // Bottom band: lowest 38% of viewport
+    const bottomStart = Math.floor(rows * 0.62);
+    // Mid band: 38-60% up from bottom => rows [0.40*rows, 0.62*rows)
+    const midStart = Math.floor(rows * 0.4);
+    const marginCols = Math.max(1, Math.floor(cols * 0.225));
+    // Hero text valley: center 55% width, top 40% height
+    const topValleyEnd = Math.floor(rows * 0.4);
+
+    let botTotal = 0;
+    let botNonEmpty = 0;
+    let midMarginTotal = 0;
+    let midMarginNonEmpty = 0;
+    let valleyTotal = 0;
+    let valleyNonEmpty = 0;
+    let maxAvoidLum = 0;
+
+    for (let r = 0; r < rows; r++) {
+      const rowOff = r * cols;
+      for (let c = 0; c < cols; c++) {
+        const idx = rowOff + c;
+        const g = this.nextGlyph[idx];
+        const occupied = g !== 0;
+
+        if (r >= bottomStart) {
+          botTotal++;
+          if (occupied) botNonEmpty++;
+        } else if (r >= midStart) {
+          if (c < marginCols || c >= cols - marginCols) {
+            midMarginTotal++;
+            if (occupied) midMarginNonEmpty++;
+          }
+        }
+
+        if (r < topValleyEnd && c >= this.valleyColStart && c < this.valleyColEnd) {
+          valleyTotal++;
+          if (occupied) valleyNonEmpty++;
+        }
+
+        if (this.avoidMask[idx] === 1 && occupied) {
+          const a = this.nextAlpha[idx] / ALPHA_STEPS;
+          const lum = BUCKET_LUMA[this.nextBucket[idx]] * a;
+          if (lum > maxAvoidLum) maxAvoidLum = lum;
+        }
+      }
+    }
+
+    return {
+      bottomNonEmptyRatio: botTotal > 0 ? botNonEmpty / botTotal : 0,
+      midMarginNonEmptyRatio:
+        midMarginTotal > 0 ? midMarginNonEmpty / midMarginTotal : 0,
+      heroValleyNonEmptyRatio:
+        valleyTotal > 0 ? valleyNonEmpty / valleyTotal : 0,
+      maxAvoidLuminance: Number(maxAvoidLum.toFixed(4)),
+    };
+  }
+
   flush(ctx: CanvasRenderingContext2D, atlas: GlyphAtlas): number {
     const { cols, totalCells, cellW, cellH, dpr } = this.metrics;
     const { strideX, strideY, canvas: atlasCanvas } = atlas;
@@ -164,10 +276,9 @@ export class CellGrid {
       prevA[i] = na;
     }
 
-    const cw = cellW * dpr;
-    const ch = cellH * dpr;
+    const cw = Math.round(cellW * dpr);
+    const ch = Math.round(cellH * dpr);
 
-    // 1. Clear only cells whose prior glyph changed or vanished
     for (let k = 0; k < this.clearCount; k++) {
       const idx = this.clearQueue[k];
       const col = idx % cols;
@@ -175,7 +286,6 @@ export class CellGrid {
       ctx.clearRect(col * cw, row * ch, cw, ch);
     }
 
-    // 2. Blit dirty glyphs batched by color bucket
     let drawn = 0;
     let lastAlpha = -1;
 
@@ -224,4 +334,3 @@ export class CellGrid {
     this.prevAlpha.fill(0);
   }
 }
-

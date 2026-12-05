@@ -29,8 +29,8 @@
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.875rem;
-    line-height: 1.65;
+    font-size: 14px;
+    line-height: 1.7;
     overflow-x: hidden;
     margin: 0;
     padding: 0;
@@ -50,8 +50,10 @@
 
   h1,
   h2 {
-    font-family: var(--font-serif), Georgia, "Times New Roman", serif;
-    letter-spacing: -0.025em;
+    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+    letter-spacing: -0.03em;
+    font-optical-sizing: auto;
+    font-feature-settings: "onum" 1;
     text-wrap: balance;
   }
 
@@ -76,14 +78,76 @@
   background: var(--text-dim);
 }
 
-.font-serif-display {
-  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
-  letter-spacing: -0.025em;
+.font-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+  font-feature-settings: "onum" 1;
+}
+
+.hero-h1 {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 380;
+  font-size: clamp(4.5rem, 11vw, 11rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+  font-feature-settings: "onum" 1;
+}
+
+.section-h2 {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+  font-feature-settings: "onum" 1;
+}
+
+.section-h2 em {
+  font-style: italic;
+  font-weight: 380;
+}
+
+.hero-ink-bleed {
+  filter: url(#hero-ink-bleed);
+}
+
+html[data-ascii-mode="reduced"] .hero-ink-bleed {
+  filter: none;
 }
 
 .font-mono-ui {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.mono-micro {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-body {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-label {
+  font-family: var(--font-label), Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--stem);
+  font-feature-settings: "onum" 1;
 }
 
 .editorial-surface {
@@ -135,5 +199,9 @@ html[data-ascii-mode="reduced"] .blink-cursor {
   .blink-cursor {
     animation: none;
     opacity: 1;
+  }
+
+  .hero-ink-bleed {
+    filter: none;
   }
 }

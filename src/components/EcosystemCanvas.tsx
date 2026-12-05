@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import {
-  createEcosystem,
-  type EcosystemHandle,
-} from "@/engine/ecosystem";
+import type { EcosystemHandle } from "@/engine/ecosystem";
 
 const STORAGE_KEY = "portfolio:ascii-mode";
 const MODE_EVENT = "portfolio:ascii-mode-change";
@@ -33,9 +30,13 @@ export function EcosystemCanvas() {
     let idleHandle: number | null = null;
     let timeoutHandle: number | null = null;
 
-    const mountEngine = () => {
+    const mountEngine = async () => {
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        await document.fonts.ready;
+      }
+      const mod = await import("@/engine/ecosystem");
       if (cancelled) return;
-      const eco = createEcosystem(canvas, {
+      const eco = mod.createEcosystem(canvas, {
         reducedMotion: readReducedMode(),
         density: 1,
       });
@@ -52,9 +53,13 @@ export function EcosystemCanvas() {
     };
 
     if (typeof w.requestIdleCallback === "function") {
-      idleHandle = w.requestIdleCallback(mountEngine, { timeout: 250 });
+      idleHandle = w.requestIdleCallback(() => {
+        void mountEngine();
+      }, { timeout: 250 });
     } else {
-      timeoutHandle = window.setTimeout(mountEngine, 32);
+      timeoutHandle = window.setTimeout(() => {
+        void mountEngine();
+      }, 32);
     }
 
     const syncMode = () => {

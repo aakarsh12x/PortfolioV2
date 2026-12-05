@@ -7,7 +7,7 @@ trigger: always_on
 ## Stack & Dependencies
 - **Framework:** Next.js 16 (App Router) + React 19 + TypeScript (`strict: true`).
 - **Build Target:** Static export (`output: "export"`, `images: { unoptimized: true }`) producing a Vercel-ready static site in `out/`.
-- **Dependencies:** Zero new client dependencies. `sharp` is permitted strictly as a `devDependency` for build-time ASCII dithering in `scripts/dither.ts`. Zero runtime CDN assets (fonts are self-hosted via `next/font/google`).
+- **Dependencies:** Zero new client dependencies. `sharp` is permitted strictly as a `devDependency` for build-time ASCII dithering in `scripts/dither.ts`. Zero runtime CDN assets (fonts are self-hosted via `next/font/local`).
 
 ## Engine Constraints (`/src/engine`)
 - **Framework-free:** `/src/engine` must have zero React or UI-framework imports.
@@ -24,7 +24,7 @@ trigger: always_on
   - `--leaf-a: #4F7F63`, `--leaf-b: #7FA88A`, `--bloom: #E9A8B6`, `--bloom-hi: #F4CBA0`
   - `--wing-a: #5EEAD4`, `--wing-b: #A78BFA`, `--wing-c: #F9A8D4`
 - **Restraint:** Maximum 2 accent hues visible per viewport; glow is alpha-modulated, not oversaturated.
-- **Typography:** `Instrument Serif` for Hero H1 and section `h2` headings (tight tracking `>= -0.04em`); `JetBrains Mono` (`12–14px`, uppercase micro-labels) for UI, metadata, and ASCII frames.
+- **Typography:** `Gambetta` (`--font-display`, variable `300-700`, italic `380` for Hero H1, roman + single italic word for `h2`), `Departure Mono` (`--font-mono`, `11/14/22px` pixel-grid sizes) for body, UI, and ASCII canvas/frames, and `IM Fell English Italic` (`--font-label`, `15px` `--stem`) exclusively for Latin specimen and plate labels. Total self-hosted font payload `<= 120 KB`.
 
 ## Accessibility & Performance Budgets
 - **Reduced motion:** Honor `prefers-reduced-motion` by default and synchronize with the persistent `[ ASCII: ON | REDUCED ]` toggle (`localStorage`). In reduced mode: static garden, 2 slow butterflies, no trails, no cursor reactions, no blinking animations.

@@ -1,4 +1,5 @@
 import { BUCKET, glyphId } from "./atlas";
+import type { GardenLayer } from "./garden";
 import type { CellGrid } from "./grid";
 import { createRng, type NoiseField } from "./noise";
 
@@ -9,7 +10,7 @@ const G_DOT = glyphId(".");
 const G_MIDDOT = glyphId("·");
 const G_COLON = glyphId(":");
 const G_PLUS = glyphId("+");
-const G_SPARK = glyphId("✦");
+const G_SPARK = glyphId("+");
 
 const TRAIL_GLYPHS = [G_SPARK, G_PLUS, G_MIDDOT, G_COLON, G_DOT] as const;
 
@@ -158,6 +159,11 @@ interface Butterfly {
   orbitDir: number;
   fleeVx: number;
   fleeVy: number;
+  perchTimer: number;
+  perchCooldown: number;
+  perchPlantIdx: number;
+  perchX: number;
+  perchY: number;
   trailAccum: number;
   trailHead: number;
   trailX: Float32Array;
@@ -201,6 +207,11 @@ function createEmptyButterfly(): Butterfly {
     orbitDir: 1,
     fleeVx: 0,
     fleeVy: 0,
+    perchTimer: 0,
+    perchCooldown: 3,
+    perchPlantIdx: -1,
+    perchX: 0,
+    perchY: 0,
     trailAccum: 0,
     trailHead: 0,
     trailX: new Float32Array(TRAIL_CAP),
@@ -229,13 +240,17 @@ export class ButterflyLayer {
   }
 
   private pickBezier(b: Butterfly, w: number, h: number): void {
-    const padX = w * 0.08;
-    const minY = h * 0.1;
-    const maxY = h * 0.78;
+    const padX = w * 0.06;
+    const minY = h * 0.14;
+    const maxY = h * 0.84;
     b.p0x = b.x;
     b.p0y = b.y;
     const targetX = padX + this.rng() * (w - padX * 2);
-    const targetY = minY + this.rng() * (maxY - minY);
+    let targetY = minY + this.rng() * (maxY - minY);
+    // Keep hero text valley (center 55% width, top 40% height) calm
+    if (targetY < h * 0.42 && targetX > w * 0.22 && targetX < w * 0.78) {
+      targetY = h * (0.50 + this.rng() * 0.34);
+    }
     const dx = targetX - b.p0x;
     const dy = targetY - b.p0y;
     const perpX = -dy * (this.rng() - 0.5) * 0.9;
@@ -302,8 +317,11 @@ export class ButterflyLayer {
       b.wingTintOffset = i % 3;
 
       const slotX = ((i + 0.25 + this.rng() * 0.5) / targetCount) * viewportW;
-      const slotY =
+      let slotY =
         viewportH * (0.14 + ((i * 0.31 + this.rng() * 0.25) % 0.62));
+      if (slotY < viewportH * 0.42 && slotX > viewportW * 0.22 && slotX < viewportW * 0.78) {
+        slotY = viewportH * (0.52 + this.rng() * 0.28);
+      }
       b.x = slotX;
       b.y = slotY;
       b.heading = (this.rng() - 0.5) * Math.PI * 2;
@@ -312,6 +330,9 @@ export class ButterflyLayer {
       b.orbitTimer = 0;
       b.fleeVx = 0;
       b.fleeVy = 0;
+      b.perchTimer = 0;
+      b.perchCooldown = 2 + this.rng() * 6;
+      b.perchPlantIdx = -1;
       b.trailAccum = 0;
       b.trailHead = 0;
       b.trailAge.fill(99);
@@ -344,19 +365,23 @@ export class ButterflyLayer {
     activeCount: number;
     orbitingCount: number;
     fleeingCount: number;
+    perchingCount: number;
   } {
     let orbitingCount = 0;
     let fleeingCount = 0;
+    let perchingCount = 0;
     for (let i = 0; i < this.activeCount; i++) {
       const b = this.pool[i];
       if (!b.active) continue;
       if (b.orbitTimer > 0) orbitingCount++;
       if (Math.hypot(b.fleeVx, b.fleeVy) > 15) fleeingCount++;
+      if (b.perchTimer > 0) perchingCount++;
     }
     return {
       activeCount: this.activeCount,
       orbitingCount,
       fleeingCount,
+      perchingCount,
     };
   }
 
@@ -364,6 +389,7 @@ export class ButterflyLayer {
     dtSec: number,
     timeSec: number,
     noise: NoiseField,
+    garden: GardenLayer,
     scrollY: number,
     pointerX: number,
     pointerY: number,
@@ -404,10 +430,15 @@ export class ButterflyLayer {
       if (!b.active) continue;
 
       const sy = this.screenY(b, scrollY, h);
-      b.flapPhase += dtSec * b.flapHz * Math.PI * 2;
+      const effectiveHz = b.perchTimer > 0 ? 2.4 : b.flapHz;
+      b.flapPhase += dtSec * effectiveHz * Math.PI * 2;
 
       if (b.orbitTimer < 0) {
         b.orbitTimer = Math.min(0, b.orbitTimer + dtSec);
+      }
+
+      if (b.perchCooldown > 0) {
+        b.perchCooldown = Math.max(0, b.perchCooldown - dtSec);
       }
 
       if (fastFlee) {
@@ -421,7 +452,52 @@ export class ButterflyLayer {
           b.fleeVx += (dx / dist) * impulse;
           b.fleeVy += (dy / dist) * impulse;
           b.orbitTimer = -2.0;
+          b.perchTimer = 0;
+          b.perchPlantIdx = -1;
+          b.perchCooldown = 4;
         }
+      }
+
+      // Perch on a blooming flower when cooldown expires
+      if (
+        !reducedMotion &&
+        b.perchTimer <= 0 &&
+        b.perchCooldown <= 0 &&
+        b.orbitTimer === 0 &&
+        b.y > h * 0.45
+      ) {
+        if (b.perchPlantIdx < 0) {
+          const target = garden.pickPerchTarget(b.x, sy);
+          if (target && Math.hypot(target.x - b.x, target.y - sy) < 280) {
+            b.perchPlantIdx = target.index;
+            b.perchX = target.x;
+            b.perchY = target.y;
+          } else {
+            b.perchCooldown = 3 + this.rng() * 4;
+          }
+        }
+      }
+
+      // Active perching & feeding on flower (3-6s)
+      if (!reducedMotion && b.perchTimer > 0) {
+        b.perchTimer -= dtSec;
+        const pos = garden.setPerchDip(b.perchPlantIdx, b.species === 0 ? 1.2 : 0.7);
+        if (pos) {
+          const off = (scrollY * b.parallaxFactor) % h;
+          b.x += (pos.x - b.x) * Math.min(1, dtSec * 8);
+          b.y += (((pos.y + off) % h + h) % h - b.y) * Math.min(1, dtSec * 8);
+          b.vx = 0;
+          b.vy = 0;
+        } else {
+          b.perchTimer = 0;
+        }
+        if (b.perchTimer <= 0) {
+          b.perchPlantIdx = -1;
+          b.perchCooldown = 8 + this.rng() * 8;
+          b.heading = -Math.PI * 0.5 + (this.rng() - 0.5) * 1.1; // lift off upward
+          this.pickBezier(b, w, h);
+        }
+        continue;
       }
 
       if (i === orbitCandidateIdx && b.orbitTimer === 0) {
@@ -429,6 +505,7 @@ export class ButterflyLayer {
         b.orbitRadius = 40 + this.rng() * 30;
         b.orbitAngle = Math.atan2(sy - pointerY, b.x - pointerX);
         b.orbitDir = this.rng() < 0.5 ? 1 : -1;
+        b.perchPlantIdx = -1;
       }
 
       let desiredAngle = b.heading;
@@ -448,6 +525,23 @@ export class ButterflyLayer {
         const dy = this.attrY - sy;
         if (dx * dx + dy * dy < 320 * 320) {
           desiredAngle = Math.atan2(dy, dx);
+        }
+      } else if (!reducedMotion && b.perchPlantIdx >= 0) {
+        const pos = garden.setPerchDip(b.perchPlantIdx, 0);
+        if (!pos) {
+          b.perchPlantIdx = -1;
+          b.perchCooldown = 4;
+        } else {
+          b.perchX = pos.x;
+          b.perchY = pos.y;
+          const dx = b.perchX - b.x;
+          const dy = b.perchY - sy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 16) {
+            b.perchTimer = 3.0 + this.rng() * 3.0;
+          } else {
+            desiredAngle = Math.atan2(dy, dx);
+          }
         }
       } else {
         b.bzT += dtSec / b.bzDur;

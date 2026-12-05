@@ -1,7 +1,16 @@
-import { createGlyphAtlas, type GlyphAtlas } from "./atlas";
+import {
+  buildInkSortedRamp,
+  createGlyphAtlas,
+  measureMonoAspectRatio,
+  type GlyphAtlas,
+} from "./atlas";
 import { ButterflyLayer } from "./butterflies";
-import { GardenLayer } from "./garden";
-import { CellGrid, computeGridMetrics } from "./grid";
+import { GardenLayer, type GardenTelemetry } from "./garden";
+import {
+  CellGrid,
+  computeGridMetrics,
+  type CoverageMetrics,
+} from "./grid";
 import { createNoiseField, type NoiseField } from "./noise";
 
 export interface EcosystemOptions {
@@ -33,8 +42,19 @@ export interface EcosystemHandle {
 }
 
 const SAMPLE_SIZE = 120;
-const FONT_FAMILY =
-  '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+const DEFAULT_MONO_FONT =
+  '"Departure Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+function resolveMonoFontFamily(): string {
+  if (typeof document === "undefined") return DEFAULT_MONO_FONT;
+  const computed = getComputedStyle(document.documentElement)
+    .getPropertyValue("--font-mono")
+    .trim();
+  const bodyFont = getComputedStyle(document.body).fontFamily.trim();
+  if (computed) return `${computed}, monospace`;
+  if (bodyFont) return bodyFont;
+  return DEFAULT_MONO_FONT;
+}
 
 declare global {
   interface Window {
@@ -46,6 +66,11 @@ declare global {
       activeCount: number;
       orbitingCount: number;
       fleeingCount: number;
+      perchingCount: number;
+    };
+    __gardenV3Stats?: () => {
+      coverage: CoverageMetrics | null;
+      garden: GardenTelemetry;
     };
   }
 }
@@ -70,6 +95,8 @@ export function createEcosystem(
 
   let pointerX = -9999;
   let pointerY = -9999;
+  let pointerVx = 0;
+  let pointerVy = 0;
   let pointerActive = false;
   let lastPointerMoveTs = 0;
   let prevPointerX = -9999;
@@ -78,9 +105,14 @@ export function createEcosystem(
   let pointerSpeed = 0;
 
   let lastScrollY = typeof window !== "undefined" ? window.scrollY : 0;
+  let avoidDirty = true;
 
   let atlas: GlyphAtlas | null = null;
   let grid: CellGrid | null = null;
+
+  // Quality governor state (step down if p95 > 15ms for >= 2s)
+  let highLoadDuration = 0;
+  let qualityLevel = 0;
 
   // Pre-allocated frame-time sampler buffers (zero GC in loop)
   const workSamples = new Float64Array(SAMPLE_SIZE);
@@ -119,6 +151,17 @@ export function createEcosystem(
     return scratchSort[idx];
   }
 
+  function refreshAvoidMask(): void {
+    if (!grid || typeof document === "undefined") return;
+    const els = document.querySelectorAll("[data-ascii-avoid]");
+    const rects: DOMRect[] = [];
+    for (let i = 0; i < els.length; i++) {
+      rects.push(els[i].getBoundingClientRect());
+    }
+    grid.updateAvoidMask(rects);
+    avoidDirty = false;
+  }
+
   function publishStats(now: number): void {
     const workP50 = percentile(workSamples, sampleCount, 0.5);
     const workP95 = percentile(workSamples, sampleCount, 0.95);
@@ -143,16 +186,24 @@ export function createEcosystem(
         pausedByVisibility,
         ...butterflies.getDebugSummary(),
       });
+      window.__gardenV3Stats = () => ({
+        coverage: grid ? grid.computeCoverage() : null,
+        garden: garden.getTelemetry(),
+      });
     }
     lastStatsUpdateTs = now;
   }
 
   function rebuildSurface(): void {
     if (destroyed || !ctx) return;
+    const monoFont = resolveMonoFontFamily();
+    const aspectRatio = measureMonoAspectRatio(monoFont);
+    buildInkSortedRamp([".", ":", "-", "=", "+", "*", "#", "%", "@"], monoFont);
     const metrics = computeGridMetrics(
       window.innerWidth,
       window.innerHeight,
-      window.devicePixelRatio || 1
+      window.devicePixelRatio || 1,
+      aspectRatio
     );
 
     canvas.width = Math.round(metrics.width * metrics.dpr);
@@ -165,12 +216,24 @@ export function createEcosystem(
       metrics.cellW,
       metrics.cellH,
       metrics.dpr,
-      FONT_FAMILY
+      monoFont
     );
     grid = new CellGrid(metrics);
-    garden.resize(metrics.cols, metrics.rows, metrics.width, density);
+    garden.resize(
+      metrics.cols,
+      metrics.rows,
+      metrics.cellW,
+      metrics.cellH,
+      metrics.width,
+      metrics.height,
+      density
+    );
     butterflies.configure(metrics.width, metrics.height, reducedMotion);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sampleIdx = 0;
+    sampleCount = 0;
+    highLoadDuration = 0;
+    avoidDirty = true;
   }
 
   function renderFrame(ts: number): void {
@@ -181,21 +244,28 @@ export function createEcosystem(
         ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) * 0.001))
         : 0.0167;
 
-    // Decay pointer speed quickly when stationary
+    if (avoidDirty) {
+      refreshAvoidMask();
+    }
+
     const idleMs = pointerActive ? Math.max(0, ts - lastPointerMoveTs) : 0;
     if (idleMs > 80) {
       pointerSpeed *= Math.exp(-dtSec * 12);
+      pointerVx *= Math.exp(-dtSec * 12);
+      pointerVy *= Math.exp(-dtSec * 12);
     }
 
     const scrollY = window.scrollY || 0;
 
     garden.update(
       dtSec,
+      ts * 0.001,
+      noise,
       pointerX,
       pointerY,
+      pointerVx,
+      pointerVy,
       pointerActive,
-      grid.metrics.cellW,
-      grid.metrics.cellH,
       reducedMotion
     );
 
@@ -203,6 +273,7 @@ export function createEcosystem(
       dtSec,
       ts * 0.001,
       noise,
+      garden,
       scrollY,
       pointerX,
       pointerY,
@@ -213,7 +284,15 @@ export function createEcosystem(
     );
 
     grid.clearNext();
-    garden.render(grid, noise, ts * 0.001, reducedMotion);
+    garden.render(
+      grid,
+      noise,
+      ts * 0.001,
+      pointerX,
+      pointerY,
+      pointerActive,
+      reducedMotion
+    );
     butterflies.render(grid, scrollY, reducedMotion);
     lastDirtyCells = grid.flush(ctx, atlas);
 
@@ -229,6 +308,17 @@ export function createEcosystem(
 
     if (ts - lastStatsUpdateTs >= 250 || sampleCount === 1) {
       publishStats(ts);
+      // Quality governor: step down if p95 > 15ms sustained for 2s
+      if (sampleCount >= 40 && stats.workP95Ms > 15.0) {
+        highLoadDuration += 0.25;
+        if (highLoadDuration >= 2.0 && qualityLevel < 5) {
+          qualityLevel++;
+          garden.setQualityLevel(qualityLevel);
+          highLoadDuration = 0;
+        }
+      } else {
+        highLoadDuration = Math.max(0, highLoadDuration - 0.25);
+      }
     }
   }
 
@@ -257,8 +347,11 @@ export function createEcosystem(
     lastPointerMoveTs = now;
     if (prevPointerTs > 0) {
       const dt = Math.max(0.004, (now - prevPointerTs) * 0.001);
-      const dist = Math.hypot(pointerX - prevPointerX, pointerY - prevPointerY);
-      pointerSpeed = dist / dt;
+      const dx = pointerX - prevPointerX;
+      const dy = pointerY - prevPointerY;
+      pointerVx = dx / dt;
+      pointerVy = dy / dt;
+      pointerSpeed = Math.hypot(pointerVx, pointerVy);
     }
     prevPointerX = pointerX;
     prevPointerY = pointerY;
@@ -266,7 +359,9 @@ export function createEcosystem(
   };
 
   const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "touch" && !reducedMotion) {
+    if (reducedMotion) return;
+    garden.triggerPulse(e.clientX, e.clientY);
+    if (e.pointerType === "touch") {
       butterflies.attractTap(e.clientX, e.clientY);
     }
   };
@@ -275,6 +370,8 @@ export function createEcosystem(
     pointerActive = false;
     pointerX = -9999;
     pointerY = -9999;
+    pointerVx = 0;
+    pointerVy = 0;
     pointerSpeed = 0;
   };
 
@@ -282,6 +379,7 @@ export function createEcosystem(
     const curY = window.scrollY || 0;
     const vel = curY - lastScrollY;
     lastScrollY = curY;
+    avoidDirty = true;
     if (!reducedMotion) {
       butterflies.applyScrollDrift(vel);
     }
@@ -313,6 +411,11 @@ export function createEcosystem(
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
   rebuildSurface();
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      if (!destroyed) rebuildSurface();
+    });
+  }
 
   function start(): void {
     if (destroyed || running) return;
@@ -341,7 +444,10 @@ export function createEcosystem(
       garden.resize(
         grid.metrics.cols,
         grid.metrics.rows,
+        grid.metrics.cellW,
+        grid.metrics.cellH,
         grid.metrics.width,
+        grid.metrics.height,
         density
       );
     }

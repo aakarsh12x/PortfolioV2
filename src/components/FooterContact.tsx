@@ -1,7 +1,7 @@
 import { SITE_INFO } from "@/content/site";
 import { CopyEmailButton } from "./CopyEmailButton";
 
-const WILDFLOWER_ROW_1 = "    ⚘      ✿         *      ❀         ⚘        ✿       *     ❀       ⚘      ✿     *      ❀         ⚘        ✿       *      ❀        ⚘      ✿    *";
+const WILDFLOWER_ROW_1 = "    +      @         *      0         +        @       *     0       +      @     *      0         +        @       *      0        +      @    *";
 const WILDFLOWER_ROW_2 = "   \\|/    /|\\   ~   /|\\    \\|/   ~   \\|/      /|\\     /|\\   \\|/  ~  \\|/    /|\\   /|\\    \\|/   ~   \\|/      /|\\     /|\\    \\|/   ~   \\|/    /|\\  /|\\";
 const WILDFLOWER_ROW_3 = "  ._|_.  ._|_.     ._|_.  ._|_.     ._|_.    ._|_.   ._|_. ._|_.   ._|_.  ._|_. ._|_.  ._|_.     ._|_.    ._|_.   ._|_.  ._|_.     ._|_.  ._|_. ._|_.";
 
@@ -14,7 +14,7 @@ export function FooterContact() {
     >
       <div
         aria-hidden="true"
-        className="font-mono-ui select-none overflow-hidden whitespace-pre text-[10px] leading-[1.2] sm:text-xs"
+        className="font-mono-ui select-none overflow-hidden whitespace-pre text-[11px] leading-[1.2]"
       >
         <div style={{ color: "var(--bloom)" }}>{WILDFLOWER_ROW_1}</div>
         <div style={{ color: "var(--leaf-b)" }}>{WILDFLOWER_ROW_2}</div>
@@ -22,22 +22,23 @@ export function FooterContact() {
       </div>
 
       <div
+        data-ascii-avoid="true"
         className="editorial-surface p-6 sm:p-10"
         style={{ borderColor: "var(--hairline)" }}
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
             <p
-              className="font-mono-ui mb-3 text-xs uppercase tracking-[0.14em]"
+              className="mono-micro mb-3"
               style={{ color: "var(--bloom)" }}
             >
               CONTACT &amp; INQUIRIES
             </p>
             <h2
               id="contact-heading"
-              className="font-serif-display max-w-xl text-4xl leading-[1.02] text-[var(--text)] sm:text-6xl"
+              className="section-h2 max-w-xl text-[var(--text)]"
             >
-              {SITE_INFO.contact.headline}
+              Let&apos;s build something <em>memorable</em>
             </h2>
           </div>
 
@@ -49,7 +50,7 @@ export function FooterContact() {
                 <a
                   key={social.key}
                   href={social.href}
-                  className="font-mono-ui text-xs uppercase tracking-[0.08em] text-[var(--text-dim)] transition-colors hover:text-[var(--text)] sm:text-sm"
+                  className="mono-micro text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
                 >
                   {social.label}
                 </a>
@@ -59,10 +60,10 @@ export function FooterContact() {
         </div>
 
         <div
-          className="font-mono-ui mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-[11px]"
+          className="mono-micro mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
           style={{ borderColor: "var(--hairline)", color: "var(--text-dim)" }}
         >
-          <span>© 2026 AAKARSH SINGH</span>
+          <span>(C) 2026 AAKARSH SINGH</span>
           <span>CYBER-BOTANICAL EDITION · NO TRACKING</span>
         </div>
       </div>

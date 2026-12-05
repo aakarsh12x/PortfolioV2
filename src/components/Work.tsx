@@ -19,59 +19,66 @@ function ProjectCard({
 
   return (
     <article
+      data-ascii-avoid="true"
       className={`editorial-surface group flex flex-col justify-between p-4 transition-colors hover:border-[var(--stem)] sm:p-6 ${spanClass}`}
     >
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
           <span
-            className="font-mono-ui text-xs uppercase tracking-[0.12em]"
+            className="mono-micro"
             style={{ color: "var(--text-dim)" }}
           >
             {project.role} · {project.year}
           </span>
           <span
-            className="font-mono-ui shrink-0 whitespace-nowrap text-[11px] uppercase tracking-[0.1em]"
+            className="mono-micro shrink-0 whitespace-nowrap"
             style={{ color: "var(--leaf-b)" }}
           >
             {project.ditherMode}
           </span>
         </div>
 
-        <div
-          className="relative mb-5 overflow-hidden border p-2.5 sm:p-3"
-          style={{
-            borderColor: "var(--hairline)",
-            backgroundColor: "rgba(0, 0, 0, 0.78)",
-          }}
-        >
-          <pre
-            aria-label={`ASCII dithered preview for ${project.title}`}
-            className="font-mono-ui select-none overflow-hidden text-[7.8px] leading-[1.12] text-[var(--stem)] transition-[color,filter] duration-300 group-hover:text-[var(--text)] group-hover:brightness-110 sm:text-[9.5px]"
-          >
-            {project.thumb.join("\n")}
-          </pre>
-
+        <figure className="mb-5">
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-6 translate-y-0 opacity-0 transition-all duration-500 group-hover:translate-y-[140px] group-hover:opacity-100"
+            className="relative overflow-hidden border p-2.5 sm:p-3"
             style={{
-              background:
-                "linear-gradient(to bottom, transparent, rgba(127, 168, 138, 0.18), transparent)",
+              borderColor: "var(--hairline)",
+              backgroundColor: "rgba(0, 0, 0, 0.78)",
             }}
-          />
-        </div>
+          >
+            <pre
+              aria-label={`ASCII dithered preview for ${project.title}`}
+              className="font-mono-ui select-none overflow-hidden text-[11px] leading-[1.08] text-[var(--stem)] transition-[color,filter] duration-300 group-hover:text-[var(--text)] group-hover:brightness-110"
+            >
+              {project.thumb.join("\n")}
+            </pre>
 
-        <h3
-          className="font-serif-display text-3xl leading-tight text-[var(--text)]"
-          style={{ textShadow: "0 1px 2px rgba(0,0,0,0.85)" }}
-        >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-6 translate-y-0 opacity-0 transition-all duration-500 group-hover:translate-y-[140px] group-hover:opacity-100"
+              style={{
+                background:
+                  "linear-gradient(to bottom, transparent, rgba(127, 168, 138, 0.18), transparent)",
+              }}
+            />
+          </div>
+          <figcaption
+            className="font-label mt-2.5 flex items-center gap-3 border-b pb-2"
+            style={{ borderColor: "var(--hairline)" }}
+          >
+            <span>
+              Pl. {String(index + 1).padStart(2, "0")} — {project.title}
+            </span>
+          </figcaption>
+        </figure>
+
+        <h3 className="font-display text-[2rem] leading-tight text-[var(--text)]">
           {project.title}
         </h3>
         <p
-          className="font-mono-ui mt-2 max-w-[60ch] text-xs leading-relaxed sm:text-[13px]"
+          className="mono-body mt-2 max-w-[62ch]"
           style={{
             color: "var(--text-dim)",
-            textShadow: "0 1px 2px rgba(0,0,0,0.85)",
           }}
         >
           {project.description}
@@ -89,7 +96,7 @@ function ProjectCard({
           {project.stack.map((tech) => (
             <li
               key={tech}
-              className="font-mono-ui border px-2 py-0.5 text-[11px]"
+              className="mono-micro border px-2 py-0.5"
               style={{
                 borderColor: "var(--hairline)",
                 backgroundColor: "rgba(0, 0, 0, 0.45)",
@@ -101,7 +108,7 @@ function ProjectCard({
           ))}
         </ul>
 
-        <div className="font-mono-ui flex items-center gap-3 text-xs">
+        <div className="mono-micro flex items-center gap-3">
           <a
             href={project.liveUrl}
             aria-label={`Live deployment for ${project.title} (${project.placeholderKey})`}
@@ -137,12 +144,12 @@ export function Work() {
       >
         <h2
           id="work-heading"
-          className="font-serif-display text-4xl text-[var(--text)] sm:text-5xl"
+          className="section-h2 text-[var(--text)]"
         >
-          Selected Work
+          Selected <em>Work</em>
         </h2>
         <p
-          className="font-mono-ui text-xs uppercase tracking-[0.12em]"
+          className="mono-micro"
           style={{ color: "var(--text-dim)" }}
         >
           4 SYSTEMS · PRE-DITHERED PLATES

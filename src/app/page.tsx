@@ -13,7 +13,7 @@ export default function Home() {
 
       <a
         href="#main-content"
-        className="font-mono-ui sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-[var(--text)] focus:bg-[var(--bg)] focus:px-3 focus:py-2 focus:text-xs"
+        className="mono-micro sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-[var(--text)] focus:bg-[var(--bg)] focus:px-3 focus:py-2"
       >
         Skip to content
       </a>

@@ -9,16 +9,16 @@ export interface SpecimenAnnotation {
 export const SITE_INFO = {
   name: "Aakarsh Singh",
   monogram: [
-    " █████╗ ███████╗",
-    "██╔══██╗██╔════╝",
-    "███████║███████╗",
-    "██╔══██║╚════██║",
-    "██║  ██║███████║",
+    " ▄███▄  ▄████",
+    " █   █  ▀█▄  ",
+    " █████    ▀█▄",
+    " █   █  ████▀",
   ] as const,
   heroBadge: "// FULL-STACK ENGINEER & BUILDER",
   heroSubhead: "real-time systems, AI-augmented products, clean interfaces",
   heroCta: "[ Explore Selected Work -> ]",
   about: {
+    specimenFig: "Fig. 03 — Nodus realtimus",
     bio: "Full-stack and real-time systems engineer focused on resilient backends, low-latency event streams, and authored interfaces that hold up under production traffic.",
     philosophy:
       "Treat software like printmaking on a terminal grid: strip away ornament until only structure, timing, and legible signal remain.",

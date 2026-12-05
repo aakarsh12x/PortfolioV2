@@ -58,7 +58,7 @@ export function Playground({
   };
 
   const plotLine = Array.from({ length: 24 }, (_, idx) =>
-    plantedCols.includes(idx) ? (idx % 2 === 0 ? "❀" : "✿") : "_"
+    plantedCols.includes(idx) ? (idx % 2 === 0 ? "*" : "@") : "_"
   ).join("");
 
   return (
@@ -73,12 +73,12 @@ export function Playground({
       >
         <h2
           id="playground-heading"
-          className="font-serif-display text-4xl text-[var(--text)] sm:text-5xl"
+          className="section-h2 text-[var(--text)]"
         >
-          Playground
+          Field <em>Playground</em>
         </h2>
         <p
-          className="font-mono-ui text-xs uppercase tracking-[0.12em]"
+          className="mono-micro"
           style={{ color: "var(--text-dim)" }}
         >
           LIVE ECOSYSTEM INSTRUMENTS
@@ -86,16 +86,19 @@ export function Playground({
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="editorial-surface flex flex-col justify-between p-5">
+        <div
+          data-ascii-avoid="true"
+          className="editorial-surface flex flex-col justify-between p-5"
+        >
           <div>
             <div
-              className="font-mono-ui mb-2 text-xs uppercase tracking-[0.12em]"
+              className="mono-micro mb-2"
               style={{ color: "var(--bloom)" }}
             >
               FLOWER PLANTER
             </div>
             <p
-              className="font-mono-ui text-xs leading-relaxed"
+              className="mono-body"
               style={{ color: "var(--text-dim)" }}
             >
               Click along the soil bed below to seed a live blossom at that X
@@ -105,7 +108,7 @@ export function Playground({
               type="button"
               onClick={handleStripClick}
               aria-label="Soil bed: click anywhere to plant a flower in the live garden"
-              className="font-mono-ui mt-4 w-full cursor-crosshair border px-3 py-2 text-left text-xs tracking-[0.12em] transition-colors hover:border-[var(--bloom)]"
+              className="font-mono-ui mt-4 w-full cursor-crosshair border px-3 py-2 text-left text-[11px] tracking-[0.12em] transition-colors hover:border-[var(--bloom)]"
               style={{
                 borderColor: "var(--hairline)",
                 backgroundColor: "rgba(0,0,0,0.75)",
@@ -119,7 +122,7 @@ export function Playground({
             <button
               type="button"
               onClick={handleKeyboardPlant}
-              className="font-mono-ui cursor-pointer border px-3 py-1.5 text-xs uppercase tracking-[0.08em] transition-colors hover:border-[var(--bloom)] hover:text-[var(--bloom-hi)]"
+              className="mono-micro cursor-pointer border px-3 py-1.5 transition-colors hover:border-[var(--bloom)] hover:text-[var(--bloom-hi)]"
               style={{
                 borderColor: "var(--hairline)",
                 color: "var(--text)",
@@ -128,7 +131,7 @@ export function Playground({
               [ + Plant Flower ]
             </button>
             <span
-              className="font-mono-ui text-xs"
+              className="mono-micro"
               style={{ color: "var(--text-dim)" }}
             >
               {plantedCols.length} planted
@@ -136,16 +139,19 @@ export function Playground({
           </div>
         </div>
 
-        <div className="editorial-surface flex flex-col justify-between p-5">
+        <div
+          data-ascii-avoid="true"
+          className="editorial-surface flex flex-col justify-between p-5"
+        >
           <div>
             <div
-              className="font-mono-ui mb-2 text-xs uppercase tracking-[0.12em]"
+              className="mono-micro mb-2"
               style={{ color: "var(--leaf-b)" }}
             >
               WIND IMPULSE
             </div>
             <p
-              className="font-mono-ui text-xs leading-relaxed"
+              className="mono-body"
               style={{ color: "var(--text-dim)" }}
             >
               Inject a decaying lateral simplex gust into stems, recursive
@@ -153,7 +159,7 @@ export function Playground({
             </p>
             <pre
               aria-hidden="true"
-              className="font-mono-ui mt-4 border px-3 py-2 text-xs leading-[1.2]"
+              className="font-mono-ui mt-4 border px-3 py-2 text-[11px] leading-[1.2]"
               style={{
                 borderColor: "var(--hairline)",
                 backgroundColor: "rgba(0,0,0,0.75)",
@@ -167,7 +173,7 @@ export function Playground({
             <button
               type="button"
               onClick={handleGust}
-              className="font-mono-ui cursor-pointer border px-3 py-1.5 text-xs uppercase tracking-[0.08em] transition-colors hover:border-[var(--leaf-b)] hover:text-[var(--leaf-b)]"
+              className="mono-micro cursor-pointer border px-3 py-1.5 transition-colors hover:border-[var(--leaf-b)] hover:text-[var(--leaf-b)]"
               style={{
                 borderColor: "var(--hairline)",
                 color: "var(--text)",
@@ -176,7 +182,7 @@ export function Playground({
               [ ~ Trigger Gust ]
             </button>
             <span
-              className="font-mono-ui text-xs"
+              className="mono-micro"
               style={{ color: "var(--text-dim)" }}
             >
               {gustCount} gusts
@@ -184,17 +190,20 @@ export function Playground({
           </div>
         </div>
 
-        <div className="editorial-surface flex flex-col justify-between p-5">
+        <div
+          data-ascii-avoid="true"
+          className="editorial-surface flex flex-col justify-between p-5"
+        >
           <div>
             <div
-              className="font-mono-ui mb-2 text-xs uppercase tracking-[0.12em]"
+              className="mono-micro mb-2"
               style={{ color: "var(--wing-a)" }}
             >
               WINGBEAT &amp; ATTRACTOR
             </div>
             <pre
               aria-label="Butterfly wingbeat sprite preview"
-              className="font-mono-ui mt-3 border px-3 py-2 text-xs leading-[1.2]"
+              className="font-mono-ui mt-3 border px-3 py-2 text-[11px] leading-[1.2]"
               style={{
                 borderColor: "var(--hairline)",
                 backgroundColor: "rgba(0,0,0,0.75)",
@@ -208,16 +217,16 @@ export function Playground({
             <button
               type="button"
               onClick={handleWingPulse}
-              className="font-mono-ui cursor-pointer border px-3 py-1.5 text-xs uppercase tracking-[0.08em] transition-colors hover:border-[var(--wing-a)] hover:text-[var(--wing-a)]"
+              className="mono-micro cursor-pointer border px-3 py-1.5 transition-colors hover:border-[var(--wing-a)] hover:text-[var(--wing-a)]"
               style={{
                 borderColor: "var(--hairline)",
                 color: "var(--text)",
               }}
             >
-              [ ✦ Beckon Wing ]
+              [ + Beckon Wing ]
             </button>
             <span
-              className="font-mono-ui text-xs"
+              className="mono-micro"
               style={{ color: "var(--text-dim)" }}
             >
               {pulseCount} pulses

@@ -25,7 +25,7 @@ export function CopyEmailButton({ email }: { email: string }) {
       <button
         type="button"
         onClick={copyEmail}
-        className="font-mono-ui cursor-pointer border px-4 py-2 text-xs transition-colors hover:border-[var(--stem)] sm:text-sm"
+        className="font-mono-ui cursor-pointer border px-4 py-2 text-[14px] transition-colors hover:border-[var(--stem)]"
         style={{
           borderColor: "var(--hairline)",
           backgroundColor: "rgba(0, 0, 0, 0.72)",
@@ -38,7 +38,7 @@ export function CopyEmailButton({ email }: { email: string }) {
       <span
         role="status"
         aria-live="polite"
-        className="font-mono-ui text-xs"
+        className="mono-micro"
         style={{
           color: copied ? "var(--bloom-hi)" : "transparent",
         }}

@@ -83,12 +83,12 @@ export function AboutSpecimen() {
       >
         <h2
           id="about-heading"
-          className="font-serif-display text-4xl text-[var(--text)] sm:text-5xl"
+          className="section-h2 text-[var(--text)]"
         >
-          About &amp; Specimen
+          About &amp; <em>Specimen</em>
         </h2>
         <p
-          className="font-mono-ui text-xs uppercase tracking-[0.12em]"
+          className="mono-micro"
           style={{ color: "var(--text-dim)" }}
         >
           HERBARIUM PLATE · 24-FRAME ROTATION
@@ -97,20 +97,28 @@ export function AboutSpecimen() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Interactive 24-frame ASCII Botanical Specimen + Leader-Line Annotations */}
-        <div className="editorial-surface flex flex-col gap-4 p-4 sm:p-6 lg:col-span-6">
+        <div
+          data-ascii-avoid="true"
+          className="editorial-surface flex flex-col gap-4 p-4 sm:p-6 lg:col-span-6"
+        >
           <div className="flex items-center justify-between gap-2">
             <span
-              className="font-mono-ui text-xs uppercase tracking-[0.1em]"
+              className="mono-micro"
               style={{ color: "var(--leaf-b)" }}
             >
-              SPECIMEN // {String(frameIndex + 1).padStart(2, "0")}/
+              SPECIMEN &#47;&#47; {String(frameIndex + 1).padStart(2, "0")}/
               {SPECIMEN_FRAME_COUNT}
             </span>
             <span
-              className="font-mono-ui text-[11px] uppercase tracking-[0.08em]"
+              className="font-label"
+            >
+              {SITE_INFO.about.specimenFig}
+            </span>
+            <span
+              className="mono-micro hidden sm:inline"
               style={{ color: "var(--text-dim)" }}
             >
-              DRAG OR ←/→ TO ROTATE
+              DRAG OR &lt;/&gt; TO ROTATE
             </span>
           </div>
 
@@ -135,7 +143,7 @@ export function AboutSpecimen() {
           >
             <pre
               aria-hidden="true"
-              className="font-mono-ui select-none text-[7.6px] leading-[1.1] sm:text-[9.5px]"
+              className="font-mono-ui select-none text-[11px] leading-[1.05]"
               style={{ color: "var(--stem)" }}
             >
               {frame.join("\n")}
@@ -151,7 +159,7 @@ export function AboutSpecimen() {
                 return (
                   <div
                     key={item.id}
-                    className="font-mono-ui absolute flex items-center gap-1.5 text-[11px]"
+                    className="absolute flex items-center gap-1.5"
                     style={{
                       top: `${item.anchor[1]}%`,
                       left: isRight ? undefined : "3%",
@@ -163,29 +171,29 @@ export function AboutSpecimen() {
                         className="px-1.5 py-0.5"
                         style={{ backgroundColor: "rgba(0,0,0,0.82)" }}
                       >
-                        <div className="italic text-[var(--text)]">
+                        <div className="font-label">
                           {item.latin}
                         </div>
-                        <div className="text-[10px] text-[var(--text-dim)]">
+                        <div className="mono-micro text-[var(--text-dim)]">
                           {item.skill}
                         </div>
                       </div>
                     )}
                     <span
-                      className="tracking-tight"
+                      className="font-mono-ui text-[11px] tracking-tight"
                       style={{ color: "var(--leaf-b)" }}
                     >
-                      {isRight ? "•───" : "───•"}
+                      {isRight ? "·───" : "───·"}
                     </span>
                     {isRight && (
                       <div
                         className="px-1.5 py-0.5 text-right"
                         style={{ backgroundColor: "rgba(0,0,0,0.82)" }}
                       >
-                        <div className="italic text-[var(--text)]">
+                        <div className="font-label">
                           {item.latin}
                         </div>
-                        <div className="text-[10px] text-[var(--text-dim)]">
+                        <div className="mono-micro text-[var(--text-dim)]">
                           {item.skill}
                         </div>
                       </div>
@@ -206,16 +214,16 @@ export function AboutSpecimen() {
               >
                 <span
                   aria-hidden="true"
-                  className="font-mono-ui text-xs"
+                  className="font-mono-ui text-[11px]"
                   style={{ color: "var(--leaf-b)" }}
                 >
                   ├─
                 </span>
                 <div>
-                  <div className="font-mono-ui text-xs italic text-[var(--text)]">
+                  <div className="font-label">
                     {item.latin}
                   </div>
-                  <div className="font-mono-ui text-[11px] text-[var(--text-dim)]">
+                  <div className="mono-micro text-[var(--text-dim)]">
                     {item.skill}
                   </div>
                 </div>
@@ -225,16 +233,19 @@ export function AboutSpecimen() {
         </div>
 
         {/* Right: Bio, Design Philosophy, Stack */}
-        <div className="editorial-surface flex flex-col justify-between p-5 sm:p-7 lg:col-span-6">
+        <div
+          data-ascii-avoid="true"
+          className="editorial-surface flex flex-col justify-between p-5 sm:p-7 lg:col-span-6"
+        >
           <div className="space-y-6">
             <div>
               <h3
-                className="font-mono-ui mb-2 text-xs uppercase tracking-[0.14em]"
+                className="mono-micro mb-2"
                 style={{ color: "var(--text-dim)" }}
               >
                 PROFILE
               </h3>
-              <p className="font-mono-ui max-w-[65ch] text-sm leading-relaxed text-[var(--text)]">
+              <p className="mono-body max-w-[62ch] text-[var(--text)]">
                 {SITE_INFO.about.bio}
               </p>
             </div>
@@ -244,13 +255,13 @@ export function AboutSpecimen() {
               style={{ borderColor: "var(--hairline)" }}
             >
               <h3
-                className="font-mono-ui mb-2 text-xs uppercase tracking-[0.14em]"
+                className="mono-micro mb-2"
                 style={{ color: "var(--text-dim)" }}
               >
                 DESIGN PHILOSOPHY
               </h3>
               <p
-                className="font-mono-ui max-w-[65ch] text-xs leading-relaxed sm:text-sm"
+                className="mono-body max-w-[62ch]"
                 style={{ color: "var(--stem)" }}
               >
                 {SITE_INFO.about.philosophy}
@@ -262,7 +273,7 @@ export function AboutSpecimen() {
               style={{ borderColor: "var(--hairline)" }}
             >
               <h3
-                className="font-mono-ui mb-4 text-xs uppercase tracking-[0.14em]"
+                className="mono-micro mb-4"
                 style={{ color: "var(--text-dim)" }}
               >
                 SYSTEM STACK
@@ -271,13 +282,13 @@ export function AboutSpecimen() {
                 {SITE_INFO.about.stackGroups.map((group) => (
                   <div key={group.label}>
                     <div
-                      className="font-mono-ui mb-1.5 text-[11px] uppercase tracking-[0.12em]"
+                      className="mono-micro mb-1.5"
                       style={{ color: "var(--leaf-b)" }}
                     >
                       {group.label}
                     </div>
                     <p
-                      className="font-mono-ui text-xs leading-relaxed"
+                      className="mono-body"
                       style={{ color: "var(--text)" }}
                     >
                       {group.items.join(" · ")}
@@ -289,7 +300,7 @@ export function AboutSpecimen() {
           </div>
 
           <div
-            className="font-mono-ui mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-[11px]"
+            className="mono-micro mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4"
             style={{
               borderColor: "var(--hairline)",
               color: "var(--text-dim)",
