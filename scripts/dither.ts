@@ -85,10 +85,18 @@ async function ditherImage(source: SourceThumb): Promise<string[]> {
     .raw()
     .toBuffer({ resolveWithObject: true });
 
+  // Detect bright-background screenshots and invert so plates stay dark-ground printmaking style
+  let sum = 0;
+  for (let i = 0; i < data.length; i++) sum += data[i];
+  const mean = sum / (data.length * 255);
+  const invert = mean > 0.45;
+
   const lum = new Float32Array(COLS * ROWS);
   for (let i = 0; i < data.length; i++) {
-    // Boost contrast slightly while leaving pure black quiet
-    lum[i] = Math.pow(data[i] / 255, 0.92);
+    const raw = data[i] / 255;
+    const v = invert ? 1 - raw : raw;
+    // Contrast curve keeping pure-black breathing room
+    lum[i] = clamp01(Math.pow(v, 1.15) * 0.92);
   }
 
   return source.mode === "floyd-steinberg"

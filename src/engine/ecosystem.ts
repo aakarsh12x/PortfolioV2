@@ -27,6 +27,7 @@ export interface EcosystemHandle {
   setReduced: (reduced: boolean) => void;
   plantFlower: (normalizedX: number) => void;
   triggerGust: (strength?: number) => void;
+  pulseAttractor: (normalizedX: number, normalizedY: number) => void;
   destroy: () => void;
   getStats: () => EcosystemStats;
 }
@@ -368,6 +369,13 @@ export function createEcosystem(
     garden.triggerGust(strength);
   }
 
+  function pulseAttractor(normalizedX: number, normalizedY: number): void {
+    if (destroyed || reducedMotion || !grid) return;
+    const x = Math.max(0, Math.min(1, normalizedX)) * grid.metrics.width;
+    const y = Math.max(0, Math.min(1, normalizedY)) * grid.metrics.height;
+    butterflies.attractTap(x, y);
+  }
+
   function destroy(): void {
     if (destroyed) return;
     destroyed = true;
@@ -398,6 +406,7 @@ export function createEcosystem(
     setReduced,
     plantFlower,
     triggerGust,
+    pulseAttractor,
     destroy,
     getStats: () => ({ ...stats }),
   };

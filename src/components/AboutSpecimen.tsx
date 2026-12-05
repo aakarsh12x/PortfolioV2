@@ -28,7 +28,7 @@ export function AboutSpecimen() {
     const dx = e.clientX - dragStartRef.current.x;
     const steps = Math.round(dx / 12);
     const next =
-      ((dragStartRef.current.startFrame + steps) % SPECIMEN_FRAME_COUNT +
+      (((dragStartRef.current.startFrame + steps) % SPECIMEN_FRAME_COUNT) +
         SPECIMEN_FRAME_COUNT) %
       SPECIMEN_FRAME_COUNT;
     setFrameIndex(next);
@@ -49,6 +49,7 @@ export function AboutSpecimen() {
   };
 
   const frame = SPECIMEN_FRAMES[frameIndex];
+  const annotations = SITE_INFO.about.specimenAnnotations;
 
   return (
     <section
@@ -75,14 +76,15 @@ export function AboutSpecimen() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Interactive 24-frame ASCII Botanical Specimen */}
-        <div className="editorial-surface flex flex-col justify-between p-4 sm:p-6 lg:col-span-6">
-          <div className="mb-3 flex items-center justify-between">
+        {/* Left: Interactive 24-frame ASCII Botanical Specimen + Leader-Line Annotations */}
+        <div className="editorial-surface flex flex-col gap-4 p-4 sm:p-6 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2">
             <span
               className="font-mono-ui text-xs uppercase tracking-[0.1em]"
               style={{ color: "var(--leaf-b)" }}
             >
-              SPECIMEN // 0{frameIndex + 1}/{SPECIMEN_FRAME_COUNT}
+              SPECIMEN // {String(frameIndex + 1).padStart(2, "0")}/
+              {SPECIMEN_FRAME_COUNT}
             </span>
             <span
               className="font-mono-ui text-[11px] uppercase tracking-[0.08em]"
@@ -104,27 +106,82 @@ export function AboutSpecimen() {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onKeyDown={handleKeyDown}
-            className="relative flex cursor-grab items-center justify-center overflow-hidden border py-5 active:cursor-grabbing"
+            className="relative flex flex-1 cursor-grab items-center justify-center overflow-hidden border py-6 active:cursor-grabbing"
             style={{
               borderColor: "var(--hairline)",
-              backgroundColor: "rgba(0, 0, 0, 0.78)",
+              backgroundColor: "rgba(0, 0, 0, 0.82)",
               touchAction: "pan-y",
             }}
           >
             <pre
               aria-hidden="true"
-              className="font-mono-ui select-none text-[8px] leading-[1.1] sm:text-[10px]"
+              className="font-mono-ui select-none text-[7.6px] leading-[1.1] sm:text-[9.5px]"
               style={{ color: "var(--stem)" }}
             >
               {frame.join("\n")}
             </pre>
+
+            {/* Desktop mono leader-line callouts anchored over specimen edges */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden sm:block"
+            >
+              {annotations.map((item, idx) => {
+                const isRight = idx % 2 === 1;
+                return (
+                  <div
+                    key={item.id}
+                    className="font-mono-ui absolute flex items-center gap-1.5 text-[11px]"
+                    style={{
+                      top: `${item.anchor[1]}%`,
+                      left: isRight ? undefined : "3%",
+                      right: isRight ? "3%" : undefined,
+                    }}
+                  >
+                    {!isRight && (
+                      <div
+                        className="px-1.5 py-0.5"
+                        style={{ backgroundColor: "rgba(0,0,0,0.82)" }}
+                      >
+                        <div className="italic text-[var(--text)]">
+                          {item.latin}
+                        </div>
+                        <div className="text-[10px] text-[var(--text-dim)]">
+                          {item.skill}
+                        </div>
+                      </div>
+                    )}
+                    <span
+                      className="tracking-tight"
+                      style={{ color: "var(--leaf-b)" }}
+                    >
+                      {isRight ? "•───" : "───•"}
+                    </span>
+                    {isRight && (
+                      <div
+                        className="px-1.5 py-0.5 text-right"
+                        style={{ backgroundColor: "rgba(0,0,0,0.82)" }}
+                      >
+                        <div className="italic text-[var(--text)]">
+                          {item.latin}
+                        </div>
+                        <div className="text-[10px] text-[var(--text-dim)]">
+                          {item.skill}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <dl className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {SITE_INFO.about.specimenAnnotations.map((item) => (
+          {/* Mobile / semantic accessible annotation list */}
+          <dl className="mt-4 grid grid-cols-1 gap-2 sm:sr-only">
+            {annotations.map((item) => (
               <div
                 key={item.id}
-                className="flex items-start gap-2 border-t pt-2.5"
+                className="flex items-start gap-2 border-t pt-2"
                 style={{ borderColor: "var(--hairline)" }}
               >
                 <span
@@ -134,17 +191,11 @@ export function AboutSpecimen() {
                 >
                   ├─
                 </span>
-                <div className="min-w-0">
-                  <dt
-                    className="font-mono-ui text-xs italic"
-                    style={{ color: "var(--text)" }}
-                  >
+                <div>
+                  <dt className="font-mono-ui text-xs italic text-[var(--text)]">
                     {item.latin}
                   </dt>
-                  <dd
-                    className="font-mono-ui text-[11px]"
-                    style={{ color: "var(--text-dim)" }}
-                  >
+                  <dd className="font-mono-ui text-[11px] text-[var(--text-dim)]">
                     {item.skill}
                   </dd>
                 </div>
@@ -219,7 +270,10 @@ export function AboutSpecimen() {
 
           <div
             className="font-mono-ui mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-[11px]"
-            style={{ borderColor: "var(--hairline)", color: "var(--text-dim)" }}
+            style={{
+              borderColor: "var(--hairline)",
+              color: "var(--text-dim)",
+            }}
           >
             <span>SEED: DETERMINISTIC</span>
             <span>ALLOCATIONS/FRAME: 0</span>
@@ -229,4 +283,3 @@ export function AboutSpecimen() {
     </section>
   );
 }
-

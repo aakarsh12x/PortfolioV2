@@ -3,11 +3,9 @@
 import { useEffect, useState } from "react";
 import { SITE_INFO } from "@/content/site";
 
-const WILDFLOWER_BORDER = [
-  "    ⚘      ✿         *      ❀         ⚘        ✿       *     ❀       ⚘",
-  "   \\|/    /|\\   ~   /|\\    \\|/   ~   \\|/      /|\\     /|\\   \\|/  ~  \\|/",
-  "  ._|_.  ._|_.     ._|_.  ._|_.     ._|_.    ._|_.   ._|_. ._|_.   ._|_.",
-].join("\n");
+const WILDFLOWER_ROW_1 = "    ⚘      ✿         *      ❀         ⚘        ✿       *     ❀       ⚘      ✿     *      ❀         ⚘        ✿       *      ❀        ⚘      ✿    *";
+const WILDFLOWER_ROW_2 = "   \\|/    /|\\   ~   /|\\    \\|/   ~   \\|/      /|\\     /|\\   \\|/  ~  \\|/    /|\\   /|\\    \\|/   ~   \\|/      /|\\     /|\\    \\|/   ~   \\|/    /|\\  /|\\";
+const WILDFLOWER_ROW_3 = "  ._|_.  ._|_.     ._|_.  ._|_.     ._|_.    ._|_.   ._|_. ._|_.   ._|_.  ._|_. ._|_.  ._|_.     ._|_.    ._|_.   ._|_.  ._|_.     ._|_.  ._|_. ._|_.";
 
 export function FooterContact() {
   const [copied, setCopied] = useState(false);
@@ -31,15 +29,16 @@ export function FooterContact() {
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28"
+      className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pb-32"
     >
-      <pre
+      <div
         aria-hidden="true"
-        className="font-mono-ui mb-0 select-none overflow-hidden whitespace-pre text-[10px] leading-[1.2] sm:text-xs"
-        style={{ color: "var(--leaf-a)" }}
+        className="font-mono-ui select-none overflow-hidden whitespace-pre text-[10px] leading-[1.2] sm:text-xs"
       >
-        {WILDFLOWER_BORDER}
-      </pre>
+        <div style={{ color: "var(--bloom)" }}>{WILDFLOWER_ROW_1}</div>
+        <div style={{ color: "var(--leaf-b)" }}>{WILDFLOWER_ROW_2}</div>
+        <div style={{ color: "var(--leaf-a)" }}>{WILDFLOWER_ROW_3}</div>
+      </div>
 
       <div
         className="editorial-surface p-6 sm:p-10"
@@ -113,4 +112,3 @@ export function FooterContact() {
     </footer>
   );
 }
-

@@ -76,7 +76,7 @@ export function Navbar({ onModeChange }: NavbarProps) {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b backdrop-blur-md"
+      className="sticky top-0 z-40 border-b backdrop-blur-[8px]"
       style={{
         borderColor: "var(--hairline)",
         backgroundColor: "rgba(0, 0, 0, 0.72)",

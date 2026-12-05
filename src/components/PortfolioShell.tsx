@@ -30,6 +30,10 @@ export function PortfolioShell() {
     engineRef.current?.triggerGust(1.6);
   }, []);
 
+  const handlePulseAttractor = useCallback((nx: number, ny: number) => {
+    engineRef.current?.pulseAttractor(nx, ny);
+  }, []);
+
   return (
     <div className="relative min-h-screen text-[var(--text)]">
       <EcosystemCanvas
@@ -53,6 +57,7 @@ export function PortfolioShell() {
         <Playground
           onPlantFlower={handlePlantFlower}
           onPulseWind={handlePulseWind}
+          onPulseAttractor={handlePulseAttractor}
         />
       </main>
 
