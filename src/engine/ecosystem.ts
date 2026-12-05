@@ -1,4 +1,5 @@
 import { createGlyphAtlas, type GlyphAtlas } from "./atlas";
+import { ButterflyLayer } from "./butterflies";
 import { GardenLayer } from "./garden";
 import { CellGrid, computeGridMetrics } from "./grid";
 import { createNoiseField, type NoiseField } from "./noise";
@@ -49,18 +50,26 @@ export function createEcosystem(
   const seed = 0x51a7c9e3;
   const noise: NoiseField = createNoiseField(seed);
   const garden = new GardenLayer(seed);
+  const butterflies = new ButterflyLayer(seed);
 
   let reducedMotion = Boolean(options.reducedMotion);
   let density = Math.max(0.25, Math.min(1.5, options.density ?? 1));
   let destroyed = false;
   let rafId = 0;
   let running = false;
-  let staticRendered = false;
+  let pausedByVisibility = false;
   let resizeTimer = 0;
 
   let pointerX = -9999;
   let pointerY = -9999;
   let pointerActive = false;
+  let lastPointerMoveTs = 0;
+  let prevPointerX = -9999;
+  let prevPointerY = -9999;
+  let prevPointerTs = 0;
+  let pointerSpeed = 0;
+
+  let lastScrollY = typeof window !== "undefined" ? window.scrollY : 0;
 
   let atlas: GlyphAtlas | null = null;
   let grid: CellGrid | null = null;
@@ -147,15 +156,23 @@ export function createEcosystem(
     );
     grid = new CellGrid(metrics);
     garden.resize(metrics.cols, metrics.rows, metrics.width, density);
+    butterflies.configure(metrics.width, metrics.height, reducedMotion);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    staticRendered = false;
   }
 
   function renderFrame(ts: number): void {
     if (!grid || !atlas || !ctx) return;
     const t0 = performance.now();
     const dtSec =
-      lastFrameTs > 0 ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) * 0.001)) : 0.0167;
+      lastFrameTs > 0
+        ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) * 0.001))
+        : 0.0167;
+
+    // Decay pointer speed quickly when stationary
+    const idleMs = pointerActive ? ts - lastPointerMoveTs : 0;
+    if (idleMs > 80) {
+      pointerSpeed *= Math.exp(-dtSec * 12);
+    }
 
     garden.update(
       dtSec,
@@ -167,8 +184,21 @@ export function createEcosystem(
       reducedMotion
     );
 
+    butterflies.update(
+      dtSec,
+      ts * 0.001,
+      noise,
+      pointerX,
+      pointerY,
+      pointerActive,
+      idleMs,
+      pointerSpeed,
+      reducedMotion
+    );
+
     grid.clearNext();
     garden.render(grid, noise, ts * 0.001, reducedMotion);
+    butterflies.render(grid, window.scrollY || 0, reducedMotion);
     lastDirtyCells = grid.flush(ctx, atlas);
 
     const t1 = performance.now();
@@ -187,17 +217,11 @@ export function createEcosystem(
   }
 
   function tick(ts: number): void {
-    if (!running || destroyed) return;
-    renderFrame(ts);
-    if (reducedMotion && staticRendered) {
-      running = false;
+    if (!running || destroyed || pausedByVisibility) {
       rafId = 0;
-      stats.activeLoop = false;
       return;
     }
-    if (reducedMotion) {
-      staticRendered = true;
-    }
+    renderFrame(ts);
     rafId = window.requestAnimationFrame(tick);
   }
 
@@ -206,40 +230,83 @@ export function createEcosystem(
     if (resizeTimer) window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       rebuildSurface();
-      if (reducedMotion && running) {
-        staticRendered = false;
-      } else if (reducedMotion) {
-        renderFrame(performance.now());
-      }
     }, 150);
   };
 
   const onPointerMove = (e: PointerEvent) => {
+    const now = performance.now();
     pointerX = e.clientX;
     pointerY = e.clientY;
     pointerActive = true;
+    lastPointerMoveTs = now;
+    if (prevPointerTs > 0) {
+      const dt = Math.max(0.004, (now - prevPointerTs) * 0.001);
+      const dist = Math.hypot(pointerX - prevPointerX, pointerY - prevPointerY);
+      pointerSpeed = dist / dt;
+    }
+    prevPointerX = pointerX;
+    prevPointerY = pointerY;
+    prevPointerTs = now;
+  };
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "touch" && !reducedMotion) {
+      butterflies.attractTap(e.clientX, e.clientY);
+    }
   };
 
   const onPointerLeave = () => {
     pointerActive = false;
     pointerX = -9999;
     pointerY = -9999;
+    pointerSpeed = 0;
+  };
+
+  const onScroll = () => {
+    const curY = window.scrollY || 0;
+    const vel = curY - lastScrollY;
+    lastScrollY = curY;
+    if (!reducedMotion) {
+      butterflies.applyScrollDrift(vel);
+    }
+  };
+
+  const onVisibilityChange = () => {
+    if (destroyed) return;
+    if (document.hidden) {
+      pausedByVisibility = true;
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      stats.activeLoop = false;
+    } else {
+      pausedByVisibility = false;
+      if (running && rafId === 0) {
+        lastFrameTs = 0;
+        stats.activeLoop = true;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
   };
 
   window.addEventListener("resize", onResize, { passive: true });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerdown", onPointerDown, { passive: true });
   window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("visibilitychange", onVisibilityChange);
   rebuildSurface();
 
   function start(): void {
     if (destroyed || running) return;
     running = true;
     lastFrameTs = 0;
-    stats.activeLoop = true;
-    if (reducedMotion) {
-      staticRendered = false;
+    pausedByVisibility = document.hidden;
+    stats.activeLoop = !pausedByVisibility;
+    if (!pausedByVisibility) {
+      rafId = window.requestAnimationFrame(tick);
     }
-    rafId = window.requestAnimationFrame(tick);
   }
 
   function stop(): void {
@@ -261,30 +328,24 @@ export function createEcosystem(
         grid.metrics.width,
         density
       );
-      staticRendered = false;
-      if (reducedMotion && !running) {
-        renderFrame(performance.now());
-      }
     }
   }
 
   function setReduced(nextReduced: boolean): void {
     if (reducedMotion === nextReduced) return;
     reducedMotion = nextReduced;
-    staticRendered = false;
-    if (!reducedMotion && !running && !destroyed) {
-      start();
-    } else if (reducedMotion && !running && !destroyed) {
-      renderFrame(performance.now());
+    if (grid) {
+      butterflies.configure(
+        grid.metrics.width,
+        grid.metrics.height,
+        reducedMotion
+      );
     }
   }
 
   function plantFlower(normalizedX: number): void {
     if (destroyed) return;
     garden.plantFlower(normalizedX);
-    if (reducedMotion && !running) {
-      renderFrame(performance.now());
-    }
   }
 
   function triggerGust(strength?: number): void {
@@ -302,7 +363,10 @@ export function createEcosystem(
     }
     window.removeEventListener("resize", onResize);
     window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerdown", onPointerDown);
     window.removeEventListener("pointerleave", onPointerLeave);
+    window.removeEventListener("scroll", onScroll);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
