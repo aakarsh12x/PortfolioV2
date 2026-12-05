@@ -39,6 +39,13 @@ declare global {
   interface Window {
     __fps?: number;
     __ecosystemStats?: EcosystemStats;
+    __ecosystemDebug?: () => {
+      reducedMotion: boolean;
+      pausedByVisibility: boolean;
+      activeCount: number;
+      orbitingCount: number;
+      fleeingCount: number;
+    };
   }
 }
 
@@ -130,6 +137,11 @@ export function createEcosystem(
     if (typeof window !== "undefined") {
       window.__fps = fps;
       window.__ecosystemStats = stats;
+      window.__ecosystemDebug = () => ({
+        reducedMotion,
+        pausedByVisibility,
+        ...butterflies.getDebugSummary(),
+      });
     }
     lastStatsUpdateTs = now;
   }
@@ -169,10 +181,12 @@ export function createEcosystem(
         : 0.0167;
 
     // Decay pointer speed quickly when stationary
-    const idleMs = pointerActive ? ts - lastPointerMoveTs : 0;
+    const idleMs = pointerActive ? Math.max(0, ts - lastPointerMoveTs) : 0;
     if (idleMs > 80) {
       pointerSpeed *= Math.exp(-dtSec * 12);
     }
+
+    const scrollY = window.scrollY || 0;
 
     garden.update(
       dtSec,
@@ -188,6 +202,7 @@ export function createEcosystem(
       dtSec,
       ts * 0.001,
       noise,
+      scrollY,
       pointerX,
       pointerY,
       pointerActive,
@@ -198,7 +213,7 @@ export function createEcosystem(
 
     grid.clearNext();
     garden.render(grid, noise, ts * 0.001, reducedMotion);
-    butterflies.render(grid, window.scrollY || 0, reducedMotion);
+    butterflies.render(grid, scrollY, reducedMotion);
     lastDirtyCells = grid.flush(ctx, atlas);
 
     const t1 = performance.now();

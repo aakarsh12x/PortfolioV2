@@ -22,6 +22,14 @@ export function PortfolioShell() {
     engineRef.current = handle;
   }, []);
 
+  const handlePlantFlower = useCallback((normalizedX: number) => {
+    engineRef.current?.plantFlower(normalizedX);
+  }, []);
+
+  const handlePulseWind = useCallback(() => {
+    engineRef.current?.triggerGust(1.6);
+  }, []);
+
   return (
     <div className="relative min-h-screen text-[var(--text)]">
       <EcosystemCanvas
@@ -42,7 +50,10 @@ export function PortfolioShell() {
         <Hero />
         <Work />
         <AboutSpecimen />
-        <Playground />
+        <Playground
+          onPlantFlower={handlePlantFlower}
+          onPulseWind={handlePulseWind}
+        />
       </main>
 
       <div className="relative z-10">

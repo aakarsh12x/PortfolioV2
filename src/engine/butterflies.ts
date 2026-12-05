@@ -275,10 +275,36 @@ export class ButterflyLayer {
     }
   }
 
+  private screenY(b: Butterfly, scrollY: number, h: number): number {
+    const off = (scrollY * b.parallaxFactor) % h;
+    return ((b.y - off) % h + h) % h;
+  }
+
+  getDebugSummary(): {
+    activeCount: number;
+    orbitingCount: number;
+    fleeingCount: number;
+  } {
+    let orbitingCount = 0;
+    let fleeingCount = 0;
+    for (let i = 0; i < this.activeCount; i++) {
+      const b = this.pool[i];
+      if (!b.active) continue;
+      if (b.orbitTimer > 0) orbitingCount++;
+      if (Math.hypot(b.fleeVx, b.fleeVy) > 15) fleeingCount++;
+    }
+    return {
+      activeCount: this.activeCount,
+      orbitingCount,
+      fleeingCount,
+    };
+  }
+
   update(
     dtSec: number,
     timeSec: number,
     noise: NoiseField,
+    scrollY: number,
     pointerX: number,
     pointerY: number,
     pointerActive: boolean,
@@ -294,15 +320,16 @@ export class ButterflyLayer {
       this.attrTimer = Math.max(0, this.attrTimer - dtSec);
     }
 
-    // Check cursor idle orbit (>600ms) -> nearest within 240px
+    // Check cursor idle orbit (>600ms) -> nearest within 240px (using visual screenY)
     let orbitCandidateIdx = -1;
     if (!reducedMotion && pointerActive && pointerIdleMs > 600) {
       let bestDistSq = 240 * 240;
       for (let i = 0; i < this.activeCount; i++) {
         const b = this.pool[i];
         if (!b.active || b.orbitTimer < -0.5) continue; // cooldown
+        const sy = this.screenY(b, scrollY, h);
         const dx = pointerX - b.x;
-        const dy = pointerY - b.y;
+        const dy = pointerY - sy;
         const dSq = dx * dx + dy * dy;
         if (dSq < bestDistSq) {
           bestDistSq = dSq;
@@ -318,6 +345,8 @@ export class ButterflyLayer {
       const b = this.pool[i];
       if (!b.active) continue;
 
+      const sy = this.screenY(b, scrollY, h);
+
       // Advance wingbeat phase
       b.flapPhase += dtSec * b.flapHz * Math.PI * 2;
 
@@ -327,7 +356,7 @@ export class ButterflyLayer {
 
       if (fastFlee) {
         const dx = b.x - pointerX;
-        const dy = b.y - pointerY;
+        const dy = sy - pointerY;
         const distSq = dx * dx + dy * dy;
         if (distSq > 1 && distSq <= 180 * 180) {
           const dist = Math.sqrt(distSq);
@@ -343,7 +372,7 @@ export class ButterflyLayer {
       if (i === orbitCandidateIdx && b.orbitTimer === 0) {
         b.orbitTimer = 2.2 + this.rng() * 1.6; // 2..4s orbit
         b.orbitRadius = 40 + this.rng() * 30; // 40..70px
-        b.orbitAngle = Math.atan2(b.y - pointerY, b.x - pointerX);
+        b.orbitAngle = Math.atan2(sy - pointerY, b.x - pointerX);
         b.orbitDir = this.rng() < 0.5 ? 1 : -1;
       }
 
@@ -354,14 +383,14 @@ export class ButterflyLayer {
         b.orbitAngle += b.orbitDir * dtSec * 2.1;
         const tx = pointerX + Math.cos(b.orbitAngle) * b.orbitRadius;
         const ty = pointerY + Math.sin(b.orbitAngle) * b.orbitRadius;
-        desiredAngle = Math.atan2(ty - b.y, tx - b.x);
+        desiredAngle = Math.atan2(ty - sy, tx - b.x);
         if (b.orbitTimer <= 0) {
           b.orbitTimer = -3.0; // drift-off cooldown before next orbit
           this.pickBezier(b, w, h);
         }
       } else if (!reducedMotion && this.attrTimer > 0) {
         const dx = this.attrX - b.x;
-        const dy = this.attrY - b.y;
+        const dy = this.attrY - sy;
         if (dx * dx + dy * dy < 320 * 320) {
           desiredAngle = Math.atan2(dy, dx);
         }
