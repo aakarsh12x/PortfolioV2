@@ -19,7 +19,7 @@ export const SITE_INFO = {
   hero: {
     whoami: "$ whoami",
     positioning:
-      "Built 2 E2E products & scaled AI/backend systems to 30M+ users.",
+      "I build products people actually use — 2 E2E launches, 30M+ users scaled.",
     stack: [
       "Java",
       "Python",
@@ -146,15 +146,19 @@ export const SITE_INFO = {
     ] as const,
   },
   contact: {
+    headlineLead: "Bring me the problem that keeps",
+    headlineEmphasis: "coming back.",
+    subcopy:
+      "Looking for product-minded engineering work with real ownership, demanding constraints, and people worth learning from.",
     email: "singhaakarsh28@gmail.com",
     socials: [
-      { label: "[ GitHub ]", href: "https://github.com/aakarsh12x", key: "github" },
+      { label: "[ GitHub -> ]", href: "https://github.com/aakarsh12x", key: "github" },
       {
-        label: "[ LinkedIn ]",
+        label: "[ LinkedIn -> ]",
         href: "https://www.linkedin.com/in/aakarsh-singh-b27a5228b",
         key: "linkedin",
       },
-      { label: "[ LeetCode ]", href: "{{LEETCODE_URL}}", key: "leetcode" },
+      { label: "[ LeetCode -> ]", href: "{{LEETCODE_URL}}", key: "leetcode" },
     ] as const,
   },
 } as const;
