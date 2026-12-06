@@ -56,7 +56,7 @@ export function Playground({ onPlantFlower, onPulseWind }: PlaygroundProps) {
       }}
     >
       <SectionHeader
-        index="03"
+        index="04"
         label="PLAYGROUND"
         countLabel="3 instruments"
         headingId="playground-heading"

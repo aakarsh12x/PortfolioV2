@@ -9,6 +9,7 @@ const STORAGE_KEY = "portfolio:ascii-mode";
 const MODE_EVENT = "portfolio:ascii-mode-change";
 
 const NAV_ITEMS = [
+  { label: "Experience", href: "#experience", id: "experience" },
   { label: "Work", href: "#work", id: "work" },
   { label: "About", href: "#about", id: "about" },
   { label: "Playground", href: "#playground", id: "playground" },

@@ -87,7 +87,7 @@ export function Hero() {
             className="mt-[calc(2*var(--cell-h))] flex w-fit flex-wrap items-center gap-x-[calc(2*var(--cell-w))] gap-y-[calc(1*var(--cell-h))] sm:mt-[calc(4*var(--cell-h))] sm:gap-x-[calc(4*var(--cell-w))]"
           >
             <a
-              href="#work"
+              href="#experience"
               className="mono-body inline-flex items-center border bg-transparent transition-colors duration-120 hover:border-[var(--text)] hover:bg-[var(--text)] hover:text-black focus-visible:border-[var(--bloom)] focus-visible:text-[var(--bloom)]"
               style={{
                 borderColor: "var(--hairline)",

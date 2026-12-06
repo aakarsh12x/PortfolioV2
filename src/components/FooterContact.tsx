@@ -28,7 +28,7 @@ export function FooterContact() {
         }
       >
         <SectionHeader
-          index="04"
+          index="05"
           label="CONTACT"
           countLabel="inquiries"
           headingId="contact-heading"

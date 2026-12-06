@@ -183,7 +183,7 @@ export function Work() {
       }}
     >
       <SectionHeader
-        index="01"
+        index="02"
         label="WORK"
         countLabel={`${PROJECTS.length} systems`}
         headingId="work-heading"

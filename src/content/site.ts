@@ -1,8 +1,9 @@
 export interface ExperienceEntry {
   company: string;
   role: string;
+  location: string;
   period: string;
-  highlight: string;
+  bullets: readonly string[];
 }
 
 export const SITE_INFO = {
@@ -30,17 +31,70 @@ export const SITE_INFO = {
       "Redis",
       "AWS",
     ] as const,
-    primaryCta: "[ Selected work -> ]",
+    primaryCta: "[ Experience -> ]",
     githubCta: "[ GitHub ]",
     githubUrl: "{{GITHUB_URL}}",
     contactCta: "[ Contact ]",
     roleTitle: "FULL-STACK & AI SYSTEMS ENGINEER",
     availability: "IIIT BHOPAL '27",
   },
+  experience: [
+    {
+      company: "Foyer Tech (Merlin AI & Thine)",
+      role: "Software Development Engineer Intern",
+      location: "Bengaluru · On-site",
+      period: "Sep 2026 – Present",
+      bullets: [
+        "Built core React features for Merlin AI, scaling architecture from 0 to 2M+ active users across 15+ features.",
+        "Engineered AI context layer and agentic tooling for autonomous multi-step execution (+23% engagement).",
+        "Designed context-aware REST APIs serving 3,000 req/s peak while reducing latency by 20%.",
+      ],
+    },
+    {
+      company: "Faym",
+      role: "Software Development Engineer Intern",
+      location: "Gurugram · On-site",
+      period: "Jul – Aug 2026",
+      bullets: [
+        "Architected multithreaded query pipelines across 100M+ documents, cutting data load times by 79%.",
+        "Implemented anomaly and fraud detection across user and transaction streams for 7.5M+ users.",
+      ],
+    },
+    {
+      company: "CherrieDate Pvt Ltd",
+      role: "Founding Engineer",
+      location: "Bengaluru · Full-time",
+      period: "Jan – Jun 2026",
+      bullets: [
+        "Launched consumer platform end-to-end (Next.js, React Native, MongoDB geospatial, Node/AWS) to 10k+ MAU at sub-200 ms latency and 250k+ daily requests.",
+        "Built ELO recommendation engine (+35% matches) and cut monthly AWS costs by 60% via Redis caching and query batching.",
+      ],
+    },
+    {
+      company: "Aitreya Tech Solutions",
+      role: "Software Development Engineer Intern",
+      location: "Remote",
+      period: "Oct – Dec 2025",
+      bullets: [
+        "Built production real-time chat system (React, Socket.IO, MongoDB) sustaining 5,000+ concurrent users.",
+        "Integrated OpenAI assistant with prompt orchestration and context management (+25% engagement).",
+      ],
+    },
+    {
+      company: "Wvintech Solution Malaysia",
+      role: "Full Stack Developer",
+      location: "Remote",
+      period: "Mar – Aug 2025",
+      bullets: [
+        "Shipped full-stack ERP microservices (React, Node.js, PostgreSQL) securing 15,000+ records.",
+        "Cut RDS latency by 35% via indexing/pooling and automated CI/CD with AWS Lambda & GitHub Actions (-30% deploy cycle).",
+      ],
+    },
+  ] satisfies readonly ExperienceEntry[],
   about: {
     bioParagraphs: [
-      "B.Tech in Information Technology at IIIT Bhopal (2023–2027). Currently SDE Intern at Foyer Tech building Merlin AI and Thine—scaling React architecture to 2M+ active users and backends serving 3,000 req/s.",
-      "Previously Founding Engineer at CherrieDate (10k+ MAU, sub-200ms latency, -60% AWS spend) and SDE Intern at Faym (100M+ document pipelines, 7.5M+ users).",
+      "B.Tech in Information Technology at IIIT Bhopal (2023–2027). Focused on distributed backends, real-time messaging, and agentic AI systems in production.",
+      "Across internships and founding engineering roles, I have shipped consumer mobile/web products from zero and tuned systems handling millions of users.",
     ] as const,
     stackGroups: [
       {
@@ -64,38 +118,6 @@ export const SITE_INFO = {
         items: ["AWS (EC2, RDS, S3)", "Docker", "Kubernetes", "CI/CD"],
       },
     ],
-    experience: [
-      {
-        company: "Foyer Tech (Merlin AI & Thine)",
-        role: "SDE Intern",
-        period: "Sep 2026 – Present",
-        highlight: "0→2M+ users, agentic tooling (+23% engagement), 3k req/s (-20% latency)",
-      },
-      {
-        company: "Faym",
-        role: "SDE Intern",
-        period: "Jul – Aug 2026",
-        highlight: "100M+ doc pipelines (-79% load time), fraud detection across 7.5M+ users",
-      },
-      {
-        company: "CherrieDate Pvt Ltd",
-        role: "Founding Engineer",
-        period: "Jan – Jun 2026",
-        highlight: "10k+ MAU E2E launch, 250k+ daily reqs, +35% ELO matches, -60% AWS spend",
-      },
-      {
-        company: "Aitreya Tech Solutions",
-        role: "SDE Intern",
-        period: "Oct – Dec 2025",
-        highlight: "Real-time Socket.IO chat (5,000+ concurrent) & OpenAI workflow assistant",
-      },
-      {
-        company: "Wvintech Solution Malaysia",
-        role: "Full Stack Developer",
-        period: "Mar – Aug 2025",
-        highlight: "ERP microservices (15k+ records), -35% RDS latency, CI/CD with AWS Lambda",
-      },
-    ] satisfies readonly ExperienceEntry[],
     achievements: [
       {
         id: "01",

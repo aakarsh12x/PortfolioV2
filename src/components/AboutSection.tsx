@@ -14,7 +14,7 @@ export function AboutSection() {
       }}
     >
       <SectionHeader
-        index="02"
+        index="03"
         label="ABOUT"
         countLabel="background"
         headingId="about-heading"
@@ -85,39 +85,6 @@ export function AboutSection() {
                   <span className="text-[var(--text)] sm:text-right">
                     {group.items.join(" · ")}
                   </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Experience */}
-          <div data-ascii-avoid="true">
-            <h3
-              className="mono-micro mb-[calc(2*var(--cell-h))]"
-              style={{ color: "var(--text-dim)" }}
-            >
-              EXPERIENCE
-            </h3>
-            <ul className="space-y-[calc(2*var(--cell-h))]">
-              {SITE_INFO.about.experience.map((exp) => (
-                <li key={`${exp.company}-${exp.period}`}>
-                  <div className="mono-body flex flex-wrap items-baseline justify-between gap-x-[calc(2*var(--cell-w))]">
-                    <span className="text-[var(--text)]">
-                      {exp.role} · {exp.company}
-                    </span>
-                    <span
-                      className="mono-micro"
-                      style={{ color: "var(--text-dim)" }}
-                    >
-                      {exp.period}
-                    </span>
-                  </div>
-                  <p
-                    className="mono-body"
-                    style={{ color: "var(--text-dim)" }}
-                  >
-                    {exp.highlight}
-                  </p>
                 </li>
               ))}
             </ul>

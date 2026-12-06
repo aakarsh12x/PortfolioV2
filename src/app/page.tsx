@@ -1,6 +1,7 @@
 import { EcosystemCanvas } from "@/components/EcosystemCanvas";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
+import { ExperienceSection } from "@/components/ExperienceSection";
 import { Work } from "@/components/Work";
 import { AboutSection } from "@/components/AboutSection";
 import { Playground } from "@/components/Playground";
@@ -24,6 +25,7 @@ export default function Home() {
 
       <main id="main-content" className="relative z-10">
         <Hero />
+        <ExperienceSection />
         <Work />
         <AboutSection />
         <Playground />
