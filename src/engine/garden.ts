@@ -425,12 +425,12 @@ export class GardenLayer {
     }
 
     // Allocate counts across 5 planes:
-    // Ground ~28%, Back ~24%, Mid ~28%, Front Giants ~14%, Canopy ~6%
+    // Ground ~28%, Back ~24%, Mid ~28%, Front Giants ~15%, Canopy ~5%
     const nGround = Math.floor(this.plantCount * 0.28);
     const nBack = Math.floor(this.plantCount * 0.24);
     const nMid = Math.floor(this.plantCount * 0.28);
-    const nFront = Math.floor(this.plantCount * 0.14);
-    const nCanopy = this.plantCount - nGround - nBack - nMid - nFront;
+    const nFront = Math.floor(this.plantCount * 0.15);
+    const nCanopy = Math.max(4, this.plantCount - nGround - nBack - nMid - nFront);
 
     let idx = 0;
 
@@ -616,20 +616,19 @@ export class GardenLayer {
       p.seedReleased = false;
     }
 
-    // 5. Plane 4: Canopy (right side only — zero canopy in left 55% Hero valley)
+    // 5. Plane 4: Canopy (sparse, airy upper-right hanging tendrils — zero canopy in left 55% Hero valley)
     for (let i = 0; i < nCanopy && idx < MAX_PLANTS; i++, idx++) {
       const p = this.plants[idx];
       p.active = true;
       p.plane = Plane.CANOPY;
       p.species = Species.VINE;
       p.variant = (i % 3) as 0 | 1 | 2;
-      p.baseCol = Math.min(
-        cols - 2,
-        valleyEndCol + 2 + Math.floor(this.rng() * Math.max(2, cols - valleyEndCol - 3))
-      );
-      p.maxHeight = 4 + Math.floor(this.rng() * 6);
+      const rightSpan = Math.max(4, cols - valleyEndCol - 3);
+      const tPos = (i + 0.2 + this.rng() * 0.6) / Math.max(1, nCanopy);
+      p.baseCol = Math.min(cols - 2, valleyEndCol + 3 + Math.floor(tPos * rightSpan));
+      p.maxHeight = 3 + Math.floor((0.35 + 0.65 * tPos) * (2 + this.rng() * 4));
       p.baseRow = 0;
-      p.lean = (this.rng() - 0.5) * 0.6;
+      p.lean = (this.rng() - 0.5) * 0.45;
       p.phase = this.rng() * Math.PI * 2;
       p.cycleDur = 80 + this.rng() * 40;
       p.age = this.rng() * p.cycleDur;
@@ -987,7 +986,7 @@ export class GardenLayer {
           p.plane === Plane.CANOPY
             ? -this.globalWind(p.baseCol, timeSec - 0.45) // canopy opposes & trails ground wind
             : this.globalWind(p.baseCol, timeSec) +
-              noise.noise2D(p.baseCol * 0.06, timeSec * 0.45) * 0.55;
+            noise.noise2D(p.baseCol * 0.06, timeSec * 0.45) * 0.55;
 
         let targetBend = wSample * (p.maxHeight * p.maxHeight) * 0.016;
         if (p.plane === Plane.CANOPY) targetBend *= 0.65;
@@ -1215,9 +1214,10 @@ export class GardenLayer {
 
     // Shorten grass smoothly when scrolling past Hero (1.0 -> 0.28)
     const scrollShrink = 1 - this.scrollT * 0.72;
+    const canopyScale = p.plane === Plane.CANOPY ? Math.max(0.65, stageScale) : stageScale;
     const hCells = Math.max(
       1,
-      Math.round(p.maxHeight * stageScale * intro * scrollShrink)
+      Math.round(p.maxHeight * canopyScale * intro * scrollShrink)
     );
 
     // Fog / depth luminance & hue tuning per plane
@@ -1236,9 +1236,9 @@ export class GardenLayer {
       baseAlpha = 0.92;
       prioBase = 20;
     } else if (p.plane === Plane.CANOPY) {
-      baseAlpha = 0.36 * Math.max(0, 1 - this.scrollT * 1.8);
+      baseAlpha = 0.56 * Math.max(0, 1 - this.scrollT * 1.8);
       if (baseAlpha <= 0.04) return;
-      prioBase = 11;
+      prioBase = 13;
     }
 
     const gustGlow = this.gustGlowBoost(p.baseCol);
@@ -1261,22 +1261,64 @@ export class GardenLayer {
       return;
     }
 
-    // Canopy hanging vines/fronds from top edge
+    // Canopy hanging vines/fronds from top edge (delicate, sparse)
     if (p.plane === Plane.CANOPY) {
+      let tipCol = p.baseCol;
+      let tipRow = p.baseRow;
+
       for (let s = 0; s < hCells; s++) {
-        const frac = (s + 1) / hCells;
-        const dx = Math.round((p.lean * s * 0.3) + p.bend * frac * frac);
+        const frac = (s + 1) / Math.max(1, hCells);
+        const dx = Math.round(
+          p.lean * s * 0.28 +
+          Math.sin(s * 0.5 + p.phase) * 0.35 +
+          p.bend * frac * frac
+        );
         const col = p.baseCol + dx;
         const row = p.baseRow + s;
-        const g = s === hCells - 1 ? G_V : s % 3 === 0 ? G_TILDE : s % 2 === 0 ? G_PAREN_L : G_PIPE;
-        const b = frac > 0.65 ? BUCKET.LEAF_MID : BUCKET.LEAF_DEEP;
-        setFn(col, row, g, b, alpha * (1 - frac * 0.25), prioBase);
-        if (p.variant > 0 && s % 2 === 1) {
-          setFn(col + (s % 4 === 1 ? 1 : -1), row, G_DOT, BUCKET.LEAF_A, alpha * 0.7, prioBase - 1);
+        tipCol = col;
+        tipRow = row;
+
+        const isTip = s === hCells - 1;
+        let g = G_PIPE;
+        if (isTip) {
+          g = G_V;
+        } else if (dx > 0) {
+          g = G_PAREN_R;
+        } else if (dx < 0) {
+          g = G_PAREN_L;
+        } else {
+          g = s % 3 === 0 ? G_COLON : G_PIPE;
+        }
+
+        const b =
+          s === 0
+            ? BUCKET.LEAF_DEEP
+            : frac > 0.7
+              ? BUCKET.LEAF_B
+              : BUCKET.LEAF_MID;
+        setFn(col, row, g, b, alpha * (0.72 + frac * 0.28), prioBase);
+
+        // Occasional delicate single leaflet (only once per ~3 rows)
+        if (!isTip && s > 0 && s % 3 === 1 && p.variant !== 0) {
+          const side = ((s + p.variant) & 1) === 0 ? 1 : -1;
+          setFn(
+            col + side,
+            row,
+            p.variant === 1 ? G_COMMA : G_DOT,
+            BUCKET.LEAF_A,
+            alpha * 0.55,
+            prioBase - 1
+          );
         }
       }
-      p.headCol = p.baseCol;
-      p.headRow = p.baseRow + hCells - 1;
+
+      // Subtle small tip bud on bloom-stage vines only
+      if (hCells >= 4 && p.variant === 1 && p.stage === PlantStage.BLOOM) {
+        setFn(tipCol, tipRow, G_FLOWER_A, BUCKET.BLOOM, alpha * 0.9, prioBase + 1);
+      }
+
+      p.headCol = tipCol;
+      p.headRow = tipRow;
       return;
     }
 

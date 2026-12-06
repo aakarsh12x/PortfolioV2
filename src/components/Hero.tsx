@@ -1,7 +1,6 @@
 import { SITE_INFO } from "@/content/site";
 import { HeroTitleScramble } from "./HeroTitleScramble";
 import { HeroWhoami } from "./HeroWhoami";
-import { LocalClock } from "./LocalClock";
 
 export function Hero() {
   const { hero } = SITE_INFO;
@@ -10,7 +9,7 @@ export function Hero() {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="content-col relative flex min-h-[calc(100svh-7.5rem)] flex-col justify-between pb-[calc(2*var(--cell-h))] pt-[calc(1*var(--cell-h))] sm:min-h-[calc(100svh-4.5rem)] sm:pb-[calc(4*var(--cell-h))] sm:pt-[calc(3*var(--cell-h))]"
+      className="content-col relative flex min-h-[100svh] flex-col justify-center pb-[calc(4*var(--cell-h))] pt-[calc(4*var(--cell-h))]"
     >
       {/* Static SVG ink-bleed filter (never animated, disabled in reduced mode) */}
       <svg
@@ -112,23 +111,6 @@ export function Hero() {
               {hero.contactCta}
             </a>
           </div>
-        </div>
-      </div>
-
-      {/* Bottom full-width strip (4 cells above viewport bottom desktop; 2 cells compact mobile) */}
-      <div className="mt-[calc(2*var(--cell-h))] w-full sm:mt-[calc(4*var(--cell-h))]">
-        <div className="hairline-dashed" aria-hidden="true" />
-        <div
-          data-ascii-avoid="true"
-          className="mono-micro flex flex-wrap items-center justify-between gap-x-[calc(3*var(--cell-w))] gap-y-[calc(0.5*var(--cell-h))] sm:gap-x-[calc(4*var(--cell-w))] sm:gap-y-[calc(1*var(--cell-h))]"
-          style={{
-            paddingTop: "calc(1 * var(--cell-h))",
-            color: "var(--text-dim)",
-          }}
-        >
-          <LocalClock uppercase />
-          <span>{hero.roleTitle}</span>
-          <span>{hero.availability}</span>
         </div>
       </div>
     </section>

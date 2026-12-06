@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SITE_INFO } from "@/content/site";
 import { CopyEmailButton } from "./CopyEmailButton";
 import { LocalClock } from "./LocalClock";
@@ -40,26 +41,55 @@ export function FooterContact() {
         />
 
         <div
-          className="flex flex-col"
-          style={{ gap: "calc(3 * var(--cell-h))" }}
+          className="grid grid-cols-1 items-end md:grid-cols-12"
+          style={{ gap: "calc(4 * var(--cell-h)) calc(4 * var(--cell-w))" }}
         >
-          <CopyEmailButton email={SITE_INFO.contact.email} />
-
-          <nav
-            data-ascii-avoid="true"
-            aria-label="Social links"
-            className="flex w-fit flex-wrap gap-[calc(4*var(--cell-w))]"
+          <div
+            className="flex flex-col md:col-span-7"
+            style={{ gap: "calc(3 * var(--cell-h))" }}
           >
-            {SITE_INFO.contact.socials.map((social) => (
-              <a
-                key={social.key}
-                href={social.href}
-                className="mono-body text-[var(--text-dim)] underline-offset-[6px] transition-colors duration-120 hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)] focus-visible:underline"
-              >
-                {social.label}
-              </a>
-            ))}
-          </nav>
+            <CopyEmailButton email={SITE_INFO.contact.email} />
+
+            <nav
+              data-ascii-avoid="true"
+              aria-label="Social links"
+              className="flex w-fit flex-wrap gap-[calc(4*var(--cell-w))]"
+            >
+              {SITE_INFO.contact.socials.map((social) => (
+                <a
+                  key={social.key}
+                  href={social.href}
+                  className="mono-body text-[var(--text-dim)] underline-offset-[6px] transition-colors duration-120 hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)] focus-visible:underline"
+                >
+                  {social.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          {/* Framed normal portrait with subtle dark-mode dim */}
+          <div
+            data-ascii-avoid="true"
+            className="w-[180px] select-none border p-[calc(1*var(--cell-h))_calc(1*var(--cell-w))] sm:w-[200px] md:col-span-4 md:col-start-9 md:justify-self-end"
+            style={{
+              borderColor: "var(--hairline)",
+              backgroundColor: "rgba(0, 0, 0, 0.85)",
+            }}
+          >
+            <div
+              className="relative aspect-[4/5] overflow-hidden border"
+              style={{ borderColor: "var(--hairline)" }}
+            >
+              <Image
+                src="/profile.jpg"
+                alt="Portrait of Aakarsh Singh"
+                width={400}
+                height={500}
+                unoptimized
+                className="h-full w-full object-cover object-top brightness-[0.85] contrast-[1.04] transition-all duration-300 hover:brightness-95"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Colophon */}

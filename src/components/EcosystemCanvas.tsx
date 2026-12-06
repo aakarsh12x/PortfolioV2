@@ -63,8 +63,11 @@ export function EcosystemCanvas() {
     }
 
     const syncMode = () => {
-      handleRef.current?.setReduced(readReducedMode());
+      const reduced = readReducedMode();
+      document.documentElement.dataset.asciiMode = reduced ? "reduced" : "on";
+      handleRef.current?.setReduced(reduced);
     };
+    document.documentElement.dataset.asciiMode = readReducedMode() ? "reduced" : "on";
     const onPlant = (e: Event) => {
       const nx = (e as CustomEvent<number>).detail;
       handleRef.current?.plantFlower(typeof nx === "number" ? nx : 0.5);

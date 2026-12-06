@@ -19,7 +19,7 @@ export const SITE_INFO = {
   hero: {
     whoami: "$ whoami",
     positioning:
-      "Built 2 E2E products & scaled AI/backend systems to 20M+ users.",
+      "Built 2 E2E products & scaled AI/backend systems to 30M+ users.",
     stack: [
       "Java",
       "Python",

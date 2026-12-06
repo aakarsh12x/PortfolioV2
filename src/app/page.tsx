@@ -1,5 +1,4 @@
 import { EcosystemCanvas } from "@/components/EcosystemCanvas";
-import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { Work } from "@/components/Work";
@@ -20,8 +19,6 @@ export default function Home() {
       >
         Skip to content
       </a>
-
-      <Navbar />
 
       <main id="main-content" className="relative z-10">
         <Hero />
