@@ -155,7 +155,7 @@ export interface GardenTelemetry {
   qualityLevel: number;
 }
 
-const MAX_PLANTS = 720;
+const MAX_PLANTS = 1100;
 const MAX_FALLING = 140;
 const MAX_DEW = 6;
 const MAX_FIREFLIES = 56;
@@ -386,11 +386,11 @@ export class GardenLayer {
 
     const targetTotal =
       viewportW >= 1024
-        ? Math.round(580 * Math.min(1.15, density))
+        ? Math.round(960 * Math.min(1.15, density))
         : viewportW >= 768
-          ? 300
-          : 185;
-    this.plantCount = Math.min(MAX_PLANTS, Math.max(120, targetTotal));
+          ? 500
+          : 300;
+    this.plantCount = Math.min(MAX_PLANTS, Math.max(180, targetTotal));
 
     // Clear pool
     for (let i = 0; i < MAX_PLANTS; i++) this.plants[i].active = false;
@@ -425,11 +425,11 @@ export class GardenLayer {
     }
 
     // Allocate counts across 5 planes:
-    // Ground ~28%, Back ~24%, Mid ~28%, Front Giants ~15%, Canopy ~5%
-    const nGround = Math.floor(this.plantCount * 0.28);
-    const nBack = Math.floor(this.plantCount * 0.24);
+    // Ground ~29%, Back ~25%, Mid ~28%, Front Giants ~14%, Canopy ~4%
+    const nGround = Math.floor(this.plantCount * 0.29);
+    const nBack = Math.floor(this.plantCount * 0.25);
     const nMid = Math.floor(this.plantCount * 0.28);
-    const nFront = Math.floor(this.plantCount * 0.15);
+    const nFront = Math.floor(this.plantCount * 0.14);
     const nCanopy = Math.max(4, this.plantCount - nGround - nBack - nMid - nFront);
 
     let idx = 0;
@@ -494,7 +494,7 @@ export class GardenLayer {
               ? Species.FERN
               : Species.TALL_GRASS;
       p.variant = (i % 3) as 0 | 1 | 2;
-      p.maxHeight = Math.max(3, Math.min(7, Math.round(this.logNormal(1.45, 0.42))));
+      p.maxHeight = Math.max(4, Math.min(9, Math.round(this.logNormal(1.7, 0.42))));
       if (p.baseCol < valleyEndCol) {
         p.baseRow = Math.min(
           rows - 1,
@@ -548,7 +548,7 @@ export class GardenLayer {
         minR + Math.floor(Math.pow(this.rng(), inMargin ? 0.85 : 0.6) * Math.max(2, rows - minR))
       );
       p.variant = (i % 3) as 0 | 1 | 2;
-      p.maxHeight = Math.max(5, Math.min(12, Math.round(this.logNormal(1.9, 0.45))));
+      p.maxHeight = Math.max(7, Math.min(16, Math.round(this.logNormal(2.15, 0.45))));
       if (p.baseCol < valleyEndCol) {
         p.baseRow = Math.min(
           rows - 1,
@@ -592,7 +592,7 @@ export class GardenLayer {
       p.species = giantSpecies[i % giantSpecies.length];
       p.variant = (i % 3) as 0 | 1 | 2;
       if (p.baseCol >= valleyEndCol) {
-        p.baseRow = rows - 1 - Math.floor(this.rng() * 14);
+        p.baseRow = rows - 1 - Math.floor(this.rng() * Math.max(14, Math.floor(rows * 0.16)));
         const h = Math.round(this.logNormal(Math.log((giantMinH + giantMaxH) * 0.62), 0.35));
         p.maxHeight = Math.max(giantMinH, Math.min(giantMaxH, h));
         p.lean = -0.25 - this.rng() * 0.4;
@@ -626,7 +626,7 @@ export class GardenLayer {
       const rightSpan = Math.max(4, cols - valleyEndCol - 3);
       const tPos = (i + 0.2 + this.rng() * 0.6) / Math.max(1, nCanopy);
       p.baseCol = Math.min(cols - 2, valleyEndCol + 3 + Math.floor(tPos * rightSpan));
-      p.maxHeight = 3 + Math.floor((0.35 + 0.65 * tPos) * (2 + this.rng() * 4));
+      p.maxHeight = 4 + Math.floor((0.35 + 0.65 * tPos) * (2 + this.rng() * 4));
       p.baseRow = 0;
       p.lean = (this.rng() - 0.5) * 0.45;
       p.phase = this.rng() * Math.PI * 2;

@@ -1,6 +1,6 @@
 import { BUCKET_COUNT, BUCKET_LUMA, type GlyphAtlas } from "./atlas";
 
-const MAX_CELLS = 25_000;
+const MAX_CELLS = 46_000;
 const ALPHA_STEPS = 16;
 
 export interface GridMetrics {
@@ -34,10 +34,10 @@ export function computeGridMetrics(
   const isMobile = w < 768;
 
   // Derive cell dimensions from measured monospace advance ratio and snap to whole device pixels
-  let rawH = isMobile ? 11 : 10;
+  let rawH = isMobile ? 8 : 7;
   let rawW = rawH * monoAspectRatio;
   let cellH = Math.round(rawH * safeDpr) / safeDpr;
-  let cellW = Math.max(5, Math.round(rawW * safeDpr) / safeDpr);
+  let cellW = Math.max(4, Math.round(rawW * safeDpr) / safeDpr);
 
   let cols = Math.max(24, Math.floor(w / cellW));
   let rows = Math.max(16, Math.floor(h / cellH));
@@ -47,7 +47,7 @@ export function computeGridMetrics(
     rawH = Math.ceil(rawH * scale);
     rawW = rawH * monoAspectRatio;
     cellH = Math.round(rawH * safeDpr) / safeDpr;
-    cellW = Math.max(5, Math.round(rawW * safeDpr) / safeDpr);
+    cellW = Math.max(4, Math.round(rawW * safeDpr) / safeDpr);
     cols = Math.max(24, Math.floor(w / cellW));
     rows = Math.max(16, Math.floor(h / cellH));
   }

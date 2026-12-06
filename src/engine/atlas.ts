@@ -181,7 +181,7 @@ export function createGlyphAtlas(
 
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const fontSize = Math.max(8, Math.round(cellH * 0.92 * dpr));
+    const fontSize = Math.max(6, Math.round(cellH * 0.94 * dpr));
     ctx.font = `500 ${fontSize}px ${fontFamily}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

@@ -207,8 +207,10 @@ export function createEcosystem(
       aspectRatio
     );
 
-    document.documentElement.style.setProperty("--cell-w", `${metrics.cellW}px`);
-    document.documentElement.style.setProperty("--cell-h", `${metrics.cellH}px`);
+    const uiCellH = 10;
+    const uiCellW = Math.max(5, Math.round(uiCellH * aspectRatio));
+    document.documentElement.style.setProperty("--cell-w", `${uiCellW}px`);
+    document.documentElement.style.setProperty("--cell-h", `${uiCellH}px`);
 
     canvas.width = Math.round(metrics.width * metrics.dpr);
     canvas.height = Math.round(metrics.height * metrics.dpr);
