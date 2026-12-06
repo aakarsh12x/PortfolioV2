@@ -21,31 +21,29 @@ export function CopyEmailButton({ email }: { email: string }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div
+      data-ascii-avoid="true"
+      className="flex w-fit flex-wrap items-center gap-[calc(3*var(--cell-w))]"
+    >
       <button
         type="button"
         onClick={copyEmail}
-        className="font-mono-ui cursor-pointer border px-4 py-2 text-[14px] transition-colors hover:border-[var(--stem)]"
-        style={{
-          borderColor: "var(--hairline)",
-          backgroundColor: "rgba(0, 0, 0, 0.72)",
-          color: "var(--text)",
-        }}
+        className="mono-body cursor-pointer bg-transparent text-left text-[var(--text)] underline-offset-[6px] transition-colors duration-120 hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)] focus-visible:underline"
       >
-        {email} · [ Copy ]
+        {email}
       </button>
 
       <span
         role="status"
         aria-live="polite"
-        className="mono-micro"
+        className="mono-micro transition-opacity"
         style={{
-          color: copied ? "var(--bloom-hi)" : "transparent",
+          color: copied ? "var(--bloom)" : "var(--text-dim)",
+          opacity: copied ? 1 : 0,
         }}
       >
-        {copied ? "Copied to clipboard" : ""}
+        {copied ? "copied" : ""}
       </span>
     </div>
   );
 }
-

@@ -2,14 +2,16 @@ import { EcosystemCanvas } from "@/components/EcosystemCanvas";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { Work } from "@/components/Work";
-import { AboutSpecimen } from "@/components/AboutSpecimen";
+import { AboutSection } from "@/components/AboutSection";
 import { Playground } from "@/components/Playground";
 import { FooterContact } from "@/components/FooterContact";
+import { GridOverlay } from "@/components/GridOverlay";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen text-[var(--text)]">
+    <div className="relative min-h-screen overflow-x-clip text-[var(--text)]">
       <EcosystemCanvas />
+      <GridOverlay />
 
       <a
         href="#main-content"
@@ -23,7 +25,7 @@ export default function Home() {
       <main id="main-content" className="relative z-10">
         <Hero />
         <Work />
-        <AboutSpecimen />
+        <AboutSection />
         <Playground />
       </main>
 

@@ -17,56 +17,66 @@ function shouldReduceMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function scrambleLine(
+  target: string,
+  progress: number,
+  elapsed: number,
+  seedOffset: number
+): string {
+  const chars = Array.from(target);
+  const settled = Math.floor(progress * chars.length);
+  let out = "";
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === " ") {
+      out += " ";
+    } else if (i < settled) {
+      out += chars[i];
+    } else {
+      const idx = Math.floor((elapsed * 0.04 + (i + seedOffset) * 3) % RAMP.length);
+      out += RAMP[idx];
+    }
+  }
+  return out;
+}
+
 export function HeroTitleScramble({
   id,
-  text,
+  firstName,
+  lastName,
 }: {
   id: string;
-  text: string;
+  firstName: string;
+  lastName: string;
 }) {
   const [phase, setPhase] = useState<"idle" | "scrambling" | "resolving" | "done">(
     "idle"
   );
-  const [scrambled, setScrambled] = useState<string>(text);
+  const [lines, setLines] = useState<[string, string]>([firstName, lastName]);
 
   useEffect(() => {
-    if (shouldReduceMotion()) {
-      return;
-    }
+    if (shouldReduceMotion()) return;
 
     let rafId = 0;
     let resolveTimer = 0;
     const startTs = performance.now();
-    const durationMs = 520;
-    const chars = Array.from(text);
+    const durationMs = 700;
 
     const frame = (now: number) => {
       const elapsed = now - startTs;
       const progress = Math.min(1, elapsed / durationMs);
-      const settledCount = Math.floor(progress * chars.length);
+      setLines([
+        scrambleLine(firstName, progress, elapsed, 1),
+        scrambleLine(lastName, Math.max(0, (progress - 0.12) / 0.88), elapsed, 9),
+      ]);
 
-      let out = "";
-      for (let i = 0; i < chars.length; i++) {
-        if (chars[i] === " ") {
-          out += " ";
-        } else if (i < settledCount) {
-          out += chars[i];
-        } else {
-          const idx = Math.floor((elapsed * 0.045 + i * 3) % RAMP.length);
-          out += RAMP[idx];
-        }
-      }
-
-      setScrambled(out);
-
-      if (progress < 0.72) {
+      if (progress < 0.78) {
         setPhase("scrambling");
         rafId = window.requestAnimationFrame(frame);
       } else {
         setPhase("resolving");
         resolveTimer = window.setTimeout(() => {
           setPhase("done");
-        }, 210);
+        }, 200);
       }
     };
 
@@ -75,32 +85,41 @@ export function HeroTitleScramble({
       if (rafId) window.cancelAnimationFrame(rafId);
       if (resolveTimer) window.clearTimeout(resolveTimer);
     };
-  }, [text]);
+  }, [firstName, lastName]);
 
-  const showScrambleOverlay = phase === "scrambling" || phase === "resolving";
-  const displayOpacity =
-    phase === "scrambling" ? "opacity-0" : "opacity-100";
-  const overlayOpacity =
-    phase === "scrambling" ? "opacity-100" : "opacity-0";
+  const showOverlay = phase === "scrambling" || phase === "resolving";
+  const displayOpacity = phase === "scrambling" ? "opacity-0" : "opacity-100";
+  const overlayOpacity = phase === "scrambling" ? "opacity-100" : "opacity-0";
 
   return (
-    <div className="relative">
+    <div data-ascii-avoid="true" className="relative inline-block w-fit max-w-full">
       <h1
         id={id}
-        className={`hero-h1 hero-ink-bleed break-words text-[var(--text)] transition-opacity duration-200 ${displayOpacity}`}
+        className={`hero-h1 hero-ink-bleed text-[var(--text)] transition-opacity duration-200 ${displayOpacity}`}
       >
-        {text}
+        <span className="block font-normal not-italic">{firstName}</span>
+        <span
+          className="block italic"
+          style={{ paddingLeft: "calc(4 * var(--cell-w))" }}
+        >
+          {lastName}
+        </span>
       </h1>
 
-      {showScrambleOverlay && (
+      {showOverlay && (
         <div
           aria-hidden="true"
-          className={`font-mono-ui pointer-events-none absolute inset-0 flex items-center text-[clamp(2rem,4.6vw,4.5rem)] leading-[1.05] tracking-[0.04em] text-[var(--stem)] transition-opacity duration-200 ${overlayOpacity}`}
+          className={`font-mono-ui hero-h1 pointer-events-none absolute inset-0 flex flex-col justify-between text-[var(--stem)] transition-opacity duration-200 ${overlayOpacity}`}
         >
-          <span>{scrambled}</span>
+          <span className="block">{lines[0]}</span>
+          <span
+            className="block"
+            style={{ paddingLeft: "calc(4 * var(--cell-w))" }}
+          >
+            {lines[1]}
+          </span>
         </div>
       )}
     </div>
   );
 }
-

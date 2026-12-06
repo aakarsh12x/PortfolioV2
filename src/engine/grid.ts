@@ -19,6 +19,7 @@ export interface CoverageMetrics {
   midMarginNonEmptyRatio: number;
   heroValleyNonEmptyRatio: number;
   maxAvoidLuminance: number;
+  avoidPlantCount: number;
 }
 
 export function computeGridMetrics(
@@ -100,9 +101,9 @@ export class CellGrid {
     this.nextPriority = new Uint8Array(n);
     this.avoidMask = new Uint8Array(n);
 
-    this.valleyColStart = Math.floor(metrics.cols * 0.225);
-    this.valleyColEnd = Math.ceil(metrics.cols * 0.775);
-    this.valleyRowEnd = Math.floor(metrics.rows * 0.6);
+    this.valleyColStart = 0;
+    this.valleyColEnd = Math.floor(metrics.cols * 0.55);
+    this.valleyRowEnd = Math.floor(metrics.rows * 0.78);
 
     this.bucketQueues = Array.from(
       { length: BUCKET_COUNT },
@@ -118,10 +119,11 @@ export class CellGrid {
     for (let r = 0; r < rects.length; r++) {
       const rect = rects[r];
       if (rect.width <= 0 || rect.height <= 0) continue;
-      const c0 = Math.max(0, Math.floor(rect.left / cellW));
-      const c1 = Math.min(cols - 1, Math.floor(rect.right / cellW));
-      const r0 = Math.max(0, Math.floor(rect.top / cellH));
-      const r1 = Math.min(rows - 1, Math.floor(rect.bottom / cellH));
+      // Exclude plant glyphs inside any [data-ascii-avoid] text rect + 1 cell halo
+      const c0 = Math.max(0, Math.floor(rect.left / cellW) - 1);
+      const c1 = Math.min(cols - 1, Math.ceil(rect.right / cellW) + 1);
+      const r0 = Math.max(0, Math.floor(rect.top / cellH) - 1);
+      const r1 = Math.min(rows - 1, Math.ceil(rect.bottom / cellH) + 1);
       for (let row = r0; row <= r1; row++) {
         const base = row * cols;
         for (let col = c0; col <= c1; col++) {
@@ -162,11 +164,11 @@ export class CellGrid {
     if (priority < this.nextPriority[idx]) return;
 
     let effAlpha = alpha;
-    // Enforce readability under [data-ascii-avoid] rects (luminance <= 0.18)
+    // Enforce strict text safety under [data-ascii-avoid] rects (+1 cell):
+    // 0 plants inside avoid mask; butterflies <= 0.04 alpha (guarantees >= 4.5:1 AA contrast)
     if (this.avoidMask[idx] === 1) {
-      // Keep hero valley clean and cap any faint pass-through to <= 0.16 luminance
-      if (priority < 25) return; // suppress flora inside avoid rects
-      effAlpha = Math.min(effAlpha, 0.16);
+      if (priority < 25) return;
+      effAlpha = Math.min(effAlpha, 0.04);
     }
 
     const alphaQ = Math.max(
@@ -196,6 +198,7 @@ export class CellGrid {
     let valleyTotal = 0;
     let valleyNonEmpty = 0;
     let maxAvoidLum = 0;
+    let avoidPlantCount = 0;
 
     for (let r = 0; r < rows; r++) {
       const rowOff = r * cols;
@@ -220,6 +223,7 @@ export class CellGrid {
         }
 
         if (this.avoidMask[idx] === 1 && occupied) {
+          if (this.nextPriority[idx] < 25) avoidPlantCount++;
           const a = this.nextAlpha[idx] / ALPHA_STEPS;
           const lum = BUCKET_LUMA[this.nextBucket[idx]] * a;
           if (lum > maxAvoidLum) maxAvoidLum = lum;
@@ -234,6 +238,7 @@ export class CellGrid {
       heroValleyNonEmptyRatio:
         valleyTotal > 0 ? valleyNonEmpty / valleyTotal : 0,
       maxAvoidLuminance: Number(maxAvoidLum.toFixed(4)),
+      avoidPlantCount,
     };
   }
 

@@ -4,7 +4,7 @@
   --bg: #000000;
   --surface: rgba(10, 10, 10, 0.55);
   --surface-strong: rgba(8, 8, 8, 0.82);
-  --hairline: #1f1f1f;
+  --hairline: rgba(237, 234, 227, 0.16);
   --text: #edeae3;
   --text-dim: #8a8a85;
   --stem: #bdb8ac;
@@ -12,9 +12,13 @@
   --leaf-b: #7fa88a;
   --bloom: #e9a8b6;
   --bloom-hi: #f4cba0;
-  --wing-a: #5eead4;
-  --wing-b: #a78bfa;
-  --wing-c: #f9a8d4;
+  --wing-a: #d96b27;
+  --wing-b: #f29f58;
+  --wing-c: #f4cba0;
+
+  /* Read-only lattice dimensions updated by ecosystem engine after fonts ready & on resize */
+  --cell-w: 6px;
+  --cell-h: 10px;
 }
 
 @layer base {
@@ -23,15 +27,16 @@
     color: var(--text);
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.7;
-    overflow-x: hidden;
+    font-size: 12px;
+    line-height: calc(2 * var(--cell-h));
+    overflow-x: clip;
     margin: 0;
     padding: 0;
     text-rendering: optimizeLegibility;
@@ -44,7 +49,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--text);
+    outline: 2px solid var(--bloom);
     outline-offset: 2px;
   }
 
@@ -78,6 +83,29 @@
   background: var(--text-dim);
 }
 
+/* Shared lattice-snapped content column across Navbar & all Sections */
+.content-col {
+  width: 100%;
+  padding-left: calc(4 * var(--cell-w));
+  padding-right: calc(4 * var(--cell-w));
+}
+
+@media (min-width: 768px) {
+  .content-col {
+    padding-left: calc(8 * var(--cell-w));
+    padding-right: calc(8 * var(--cell-w));
+  }
+}
+
+@media (min-width: 1280px) {
+  .content-col {
+    padding-left: calc(20 * var(--cell-w));
+    padding-right: calc(20 * var(--cell-w));
+    max-width: calc(240 * var(--cell-w));
+  }
+}
+
+/* Typography Scale: Gambetta (display) + Departure Mono (mono) ONLY */
 .font-display {
   font-family: var(--font-display), Georgia, "Times New Roman", serif;
   letter-spacing: -0.03em;
@@ -87,9 +115,8 @@
 
 .hero-h1 {
   font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 380;
-  font-size: clamp(4.5rem, 11vw, 11rem);
+  font-weight: 360;
+  font-size: clamp(3.5rem, 7.5vw, 7.5rem);
   line-height: 0.9;
   letter-spacing: -0.03em;
   font-optical-sizing: auto;
@@ -100,8 +127,8 @@
   font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-  line-height: 1.02;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.04;
   letter-spacing: -0.03em;
   font-optical-sizing: auto;
   font-feature-settings: "onum" 1;
@@ -109,7 +136,64 @@
 
 .section-h2 em {
   font-style: italic;
-  font-weight: 380;
+  font-weight: 360;
+}
+
+.row-title {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.75rem;
+  line-height: calc(3 * var(--cell-h));
+  letter-spacing: -0.025em;
+  font-feature-settings: "onum" 1;
+}
+
+/* Hero positioning line: 22px display roman */
+.hero-lead {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+  font-feature-settings: "onum" 1;
+}
+
+/* About bio paragraphs: 19px display roman */
+.display-lead {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.6;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+  font-feature-settings: "onum" 1;
+}
+
+.font-mono-ui {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Meta/body mono: 12px */
+.mono-body {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: calc(2 * var(--cell-h));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Micro-labels, nav, bottom strip, tags, colophon: 11px */
+.mono-micro {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: calc(2 * var(--cell-h));
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-ink-bleed {
@@ -120,75 +204,98 @@ html[data-ascii-mode="reduced"] .hero-ink-bleed {
   filter: none;
 }
 
-.font-mono-ui {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-}
-
-.mono-micro {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  line-height: 1.45;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-}
-
-.mono-body {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.7;
-  font-variant-numeric: tabular-nums;
-}
-
-.font-label {
-  font-family: var(--font-label), Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--stem);
-  font-feature-settings: "onum" 1;
-}
-
-.editorial-surface {
-  background-color: var(--surface);
-  border: 1px solid var(--hairline);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-
-.hero-vignette {
-  background: radial-gradient(
-    ellipse 72% 64% at 50% 48%,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(0, 0, 0, 0.48) 52%,
-    rgba(0, 0, 0, 0) 100%
+/* Dashed pixel-snapped hairlines (1px, 16% text opacity, 6px dash / 6px gap) */
+.hairline-dashed {
+  height: 1px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(237, 234, 227, 0.16) 0 6px,
+    transparent 6px 12px
   );
 }
 
-@keyframes cursor-blink {
+.hairline-dashed-top {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(237, 234, 227, 0.16) 0 6px,
+    transparent 6px 12px
+  );
+  background-repeat: repeat-x;
+  background-position: top left;
+  background-size: 12px 1px;
+}
+
+.hairline-dashed-v {
+  width: 1px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(237, 234, 227, 0.16) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+/* Single feathered elliptical scrim per section (zero hard edges, >= 120px fade) */
+.section-scrim {
+  position: relative;
+}
+
+.section-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -64px -140px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 74% 68% at var(--scrim-x, 50%) var(--scrim-y, 50%),
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 78% 72% at var(--scrim-x, 50%) var(--scrim-y, 50%),
+    #000 32%,
+    rgba(0, 0, 0, 0.65) 62%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 78% 72% at var(--scrim-x, 50%) var(--scrim-y, 50%),
+    #000 32%,
+    rgba(0, 0, 0, 0.65) 62%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 640px) {
+  .section-scrim::before {
+    inset: -48px -48px;
+    background: radial-gradient(
+      ellipse 84% 76% at 50% 50%,
+      rgba(0, 0, 0, 0.7) 0%,
+      rgba(0, 0, 0, 0.52) 52%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+}
+
+/* Slow 3s live status dot pulse */
+@keyframes status-dot-pulse {
   0%,
-  49% {
+  100% {
+    opacity: 0.45;
+  }
+  50% {
     opacity: 1;
   }
-  50%,
-  100% {
-    opacity: 0;
-  }
 }
 
-.blink-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  vertical-align: -0.14em;
-  background-color: var(--text);
-  animation: cursor-blink 1.1s steps(1, end) infinite;
+.status-pulse {
+  animation: status-dot-pulse 3s ease-in-out infinite;
 }
 
-html[data-ascii-mode="reduced"] .blink-cursor {
+html[data-ascii-mode="reduced"] .status-pulse {
   animation: none;
-  opacity: 1;
+  opacity: 0.85;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,9 +303,9 @@ html[data-ascii-mode="reduced"] .blink-cursor {
     scroll-behavior: auto;
   }
 
-  .blink-cursor {
+  .status-pulse {
     animation: none;
-    opacity: 1;
+    opacity: 0.85;
   }
 
   .hero-ink-bleed {

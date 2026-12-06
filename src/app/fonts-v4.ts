@@ -32,18 +32,3 @@ export const fontMono = localFont({
   preload: true,
   adjustFontFallback: false,
 });
-
-export const fontLabel = localFont({
-  src: [
-    {
-      path: "./fonts/IMFellEnglish-Italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-label",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: "Times New Roman",
-});
-

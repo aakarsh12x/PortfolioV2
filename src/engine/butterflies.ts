@@ -23,105 +23,98 @@ interface CompiledFrame {
 }
 
 /**
- * Generates high-density, shader-shaded half-wing butterfly silhouettes
- * using parametric forewing + hindwing lobes, vein ridges, and eyespot stippling,
- * mirrored cleanly across the body axis.
+ * Compiles hand-authored symmetric half-wing ASCII sprites (`dx = 0` is center thorax axis,
+ * `dx >= 1` is mirrored left across thorax with paired slash/paren orientation)
+ * with monotonic inner-to-outer wing gradient (no modulo color banding).
  */
-function buildParametricPose(
-  halfW: number,
-  h: number,
-  foldX: number // 1.0 = OPEN, 0.58 = MID, 0.22 = CLOSED
-): CompiledFrame {
+const MIRROR_CHAR: Record<string, string> = {
+  "/": "\\",
+  "\\": "/",
+  "(": ")",
+  ")": "(",
+  "<": ">",
+  ">": "<",
+  "{": "}",
+  "}": "{",
+};
+
+function compileAsciiPose(rows: readonly string[]): CompiledFrame {
+  const h = rows.length;
+  const halfW = rows.reduce((m, s) => Math.max(m, s.length), 0);
   const glyphs = new Uint16Array(halfW * h);
   const mirrorGlyphs = new Uint16Array(halfW * h);
   const buckets = new Uint8Array(halfW * h);
 
-  const bodyRowMid = (h - 1) * 0.45;
-  const maxSpan = Math.max(1.5, (halfW - 1) * foldX);
-
   for (let r = 0; r < h; r++) {
-    const ny = (r - bodyRowMid) / (h * 0.5); // -1 (top) .. +1 (bottom)
-
-    // Center thorax/abdomen along col 0
-    if (Math.abs(ny) < 0.58) {
-      const bodyChar = ny < -0.3 ? "o" : ny < 0.25 ? "8" : "|";
-      const bid = glyphId(bodyChar);
-      glyphs[r * halfW] = bid;
-      mirrorGlyphs[r * halfW] = bid;
-      buckets[r * halfW] = 0;
-    }
-
-    for (let c = 1; c < halfW; c++) {
-      const nx = c / maxSpan; // 0..~1+
-      if (nx > 1.04) continue;
-
-      // Forewing upper lobe (ny in [-0.95, 0.12]) + hindwing lower lobe (ny in [0.02, 0.92])
-      const foreY = (ny + 0.34) / 0.58;
-      const foreReach = 0.95 - foreY * 0.18;
-      const foreDist = Math.hypot(nx / foreReach, foreY);
-
-      const hindY = (ny - 0.42) / 0.48;
-      const hindReach = 0.74 - Math.abs(hindY) * 0.12;
-      const hindDist = Math.hypot(nx / hindReach, hindY);
-
-      const d = Math.min(foreDist, hindDist);
-      if (d > 1.0) continue;
-
-      // Scalloped outer border modulation
-      const edgeRipple = Math.sin(ny * 14) * 0.05;
-      const normD = d + edgeRipple;
-      if (normD > 1.0) continue;
-
-      // Membrane shading: dark translucent inner hollows, bright glowing veins & edges
-      const veinAngle = Math.abs(Math.sin((ny * 2.2 - nx * 1.4) * Math.PI));
-      const eyespot = Math.hypot(nx - 0.55, ny + 0.35) < 0.2;
-      const isEdge = normD > 0.78;
-      const isBodyJoin = nx < 0.22;
-
-      let density = 0;
-      if (isEdge) {
-        density = 0.85 - (normD - 0.78) * 1.4;
-      } else if (eyespot) {
-        density = 0.92;
-      } else if (veinAngle > 0.84 || isBodyJoin) {
-        density = 0.72;
-      } else {
-        // Subtle inner stipple membrane (leaves negative space like the reference image)
-        density = 0.22 + (1 - normD) * 0.26;
-      }
-
-      if (density < 0.18) continue;
-
-      let ch = ".";
-      if (density > 0.88) ch = "@";
-      else if (density > 0.78) ch = "#";
-      else if (density > 0.68) ch = "8";
-      else if (density > 0.58) ch = "X";
-      else if (density > 0.48) ch = "x";
-      else if (density > 0.38) ch = "+";
-      else if (density > 0.28) ch = ":";
+    const line = rows[r];
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      if (ch === " ") continue;
+      const gid = glyphId(ch);
+      if (gid === 0) continue;
+      const mCh = MIRROR_CHAR[ch] ?? ch;
+      const mgid = glyphId(mCh) || gid;
 
       const idx = r * halfW + c;
-      const gid = glyphId(ch);
       glyphs[idx] = gid;
-      mirrorGlyphs[idx] = gid;
-      // Bucket gradient offset 0..4 along wing span
-      buckets[idx] = Math.min(4, Math.floor(nx * 4.6));
+      mirrorGlyphs[idx] = mgid;
+      // Smooth monotonic span offset (0 near body -> 4 at outer forewing rim)
+      const normSpan = halfW > 2 ? (c - 1) / (halfW - 2) : 0;
+      buckets[idx] = Math.max(0, Math.min(4, Math.round(normSpan * 4)));
     }
   }
 
   return { halfW, h, glyphs, mirrorGlyphs, buckets };
 }
 
-// Large species: 19x11 cells (halfW = 10, body at col 0, wing cols 1..9 mirrored to -9..-1)
-const LARGE_OPEN = buildParametricPose(10, 11, 1.0);
-const LARGE_MID = buildParametricPose(10, 11, 0.56);
-const LARGE_CLOSED = buildParametricPose(10, 11, 0.24);
+// Large species: 15x6 cells with opaque inner membrane fill so meadow grass cannot bleed through
+const LARGE_OPEN = compileAsciiPose([
+  " / .--.",
+  "o|*==·\\",
+  "|:·+=:|",
+  "|-+·.'/",
+  "|:=·:/",
+  "v '--'",
+]);
 
-// Small species: 11x7 cells (halfW = 6, body at col 0, wing cols 1..5 mirrored to -5..-1)
-const SMALL_OPEN = buildParametricPose(6, 7, 1.0);
-const SMALL_MID = buildParametricPose(6, 7, 0.56);
-const SMALL_CLOSED = buildParametricPose(6, 7, 0.24);
+const LARGE_MID = compileAsciiPose([
+  " /.-.",
+  "o|*:\\",
+  "|:=:|",
+  "|-./",
+  "|:/",
+  "v'",
+]);
+
+const LARGE_CLOSED = compileAsciiPose([
+  " /",
+  "o|",
+  "|:",
+  "|/",
+  "v",
+]);
+
+// Small species: 9x4 cells with opaque wing fill & warm crisp border
+const SMALL_OPEN = compileAsciiPose([
+  " /.--",
+  "o|*·)",
+  "|:=·/",
+  "v'-'",
+]);
+
+const SMALL_MID = compileAsciiPose([
+  " /.-",
+  "o|*)",
+  "|:/",
+  "v'",
+]);
+
+const SMALL_CLOSED = compileAsciiPose([
+  " /",
+  "o|",
+  "|:",
+  "v",
+]);
 
 // 4-phase loop: OPEN -> MID -> CLOSED -> MID
 const LARGE_LOOP = [LARGE_OPEN, LARGE_MID, LARGE_CLOSED, LARGE_MID] as const;
@@ -294,15 +287,15 @@ export class ButterflyLayer {
       b.species = layer === 2 ? 0 : layer === 0 ? 1 : i % 2 === 0 ? 0 : 1;
 
       if (layer === 0) {
-        b.baseAlpha = 0.35;
+        b.baseAlpha = 0.56;
         b.parallaxFactor = 0.1;
         b.speed = reducedMotion ? 16 : 38 + this.rng() * 14;
       } else if (layer === 1) {
-        b.baseAlpha = 0.65;
+        b.baseAlpha = 0.82;
         b.parallaxFactor = 0.25;
         b.speed = reducedMotion ? 20 : 54 + this.rng() * 18;
       } else {
-        b.baseAlpha = 0.9;
+        b.baseAlpha = 1.0;
         b.parallaxFactor = 0.4;
         b.speed = reducedMotion ? 24 : 70 + this.rng() * 20;
       }
@@ -715,10 +708,15 @@ export class ButterflyLayer {
         for (let dx = 1; dx < frame.halfW; dx++) {
           const gid = frame.glyphs[rowOff + dx];
           if (gid === 0) continue;
-          const spanBucket = Math.min(
-            BUCKET.WING_4,
-            (frame.buckets[rowOff + dx] + b.wingTintOffset) % 5
-          );
+          // Body & antennae in crisp stem ivory; wings glow warm golden-peach near body -> rich monarch orange at rim
+          const isAntenna = r === 0 && dx === 1;
+          let spanBucket: number = BUCKET.STEM;
+          if (!isAntenna) {
+            const rawSpan = frame.buckets[rowOff + dx]; // 0 (inner) .. 4 (outer rim)
+            // Invert so bright golden peach (WING_4) radiates from inner wing -> burnt monarch orange (WING_0) rim
+            const warmGrad = Math.max(0, Math.min(4, 4 - rawSpan));
+            spanBucket = b.species === 0 ? warmGrad : Math.max(0, warmGrad - 1);
+          }
           grid.setCell(centerCol + dx, row, gid, spanBucket, alpha, priority);
           grid.setCell(
             centerCol - dx,

@@ -1,166 +1,416 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { PROJECTS, type ProjectEntry } from "@/content/projects";
+import { SectionHeader } from "./SectionHeader";
 
-// Asymmetric bento spans across 4 cards (7 + 5, 5 + 7 on md+)
-const BENTO_SPAN = [
-  "md:col-span-7",
-  "md:col-span-5",
-  "md:col-span-5",
-  "md:col-span-7",
-] as const;
+function downsampleThumbTo28x14(lines: readonly string[]): string[] {
+  const srcH = lines.length;
+  const srcW = srcH > 0 ? lines[0].length : 0;
+  if (srcH === 0 || srcW === 0) return [];
+  const out: string[] = [];
+  for (let r = 0; r < 14; r++) {
+    const sy = Math.min(srcH - 1, Math.floor((r / 14) * srcH));
+    const rowStr = lines[sy];
+    let line = "";
+    for (let c = 0; c < 28; c++) {
+      const sx = Math.min(srcW - 1, Math.floor((c / 28) * srcW));
+      line += rowStr[sx] ?? " ";
+    }
+    out.push(line);
+  }
+  return out;
+}
 
-function ProjectCard({
+function PreviewThumb({
   project,
-  index,
+  wipeColor,
 }: {
   project: ProjectEntry;
-  index: number;
+  wipeColor: boolean;
 }) {
-  const spanClass = BENTO_SPAN[index % BENTO_SPAN.length];
+  const thumb28x14 = downsampleThumbTo28x14(project.thumb);
 
   return (
-    <article
-      data-ascii-avoid="true"
-      className={`editorial-surface group flex flex-col justify-between p-4 transition-colors hover:border-[var(--stem)] sm:p-6 ${spanClass}`}
+    <div
+      className="border p-[calc(1*var(--cell-h))_calc(2*var(--cell-w))]"
+      style={{
+        borderColor: "var(--hairline)",
+        backgroundColor: "rgba(0, 0, 0, 0.9)",
+      }}
     >
-      <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span
-            className="mono-micro"
-            style={{ color: "var(--text-dim)" }}
-          >
-            {project.role} · {project.year}
-          </span>
-          <span
-            className="mono-micro shrink-0 whitespace-nowrap"
-            style={{ color: "var(--leaf-b)" }}
-          >
-            {project.ditherMode}
-          </span>
-        </div>
-
-        <figure className="mb-5">
-          <div
-            className="relative overflow-hidden border p-2.5 sm:p-3"
-            style={{
-              borderColor: "var(--hairline)",
-              backgroundColor: "rgba(0, 0, 0, 0.78)",
-            }}
-          >
-            <pre
-              aria-label={`ASCII dithered preview for ${project.title}`}
-              className="font-mono-ui select-none overflow-hidden text-[11px] leading-[1.08] text-[var(--stem)] transition-[color,filter] duration-300 group-hover:text-[var(--text)] group-hover:brightness-110"
-            >
-              {project.thumb.join("\n")}
-            </pre>
-
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-6 translate-y-0 opacity-0 transition-all duration-500 group-hover:translate-y-[140px] group-hover:opacity-100"
-              style={{
-                background:
-                  "linear-gradient(to bottom, transparent, rgba(127, 168, 138, 0.18), transparent)",
-              }}
-            />
-          </div>
-          <figcaption
-            className="font-label mt-2.5 flex items-center gap-3 border-b pb-2"
-            style={{ borderColor: "var(--hairline)" }}
-          >
-            <span>
-              Pl. {String(index + 1).padStart(2, "0")} — {project.title}
-            </span>
-          </figcaption>
-        </figure>
-
-        <h3 className="font-display text-[2rem] leading-tight text-[var(--text)]">
-          {project.title}
-        </h3>
-        <p
-          className="mono-body mt-2 max-w-[62ch]"
+      <div
+        className="relative overflow-hidden border"
+        style={{
+          borderColor: "var(--hairline)",
+          width: "calc(28 * var(--cell-w))",
+          height: "calc(14 * var(--cell-h))",
+          backgroundColor: "#000000",
+        }}
+      >
+        <pre
+          aria-hidden="true"
+          className="font-mono-ui origin-top-left select-none text-[11px] leading-[1.0] text-[var(--stem)]"
           style={{
-            color: "var(--text-dim)",
+            transform: "scale(0.84)",
+            width: "120%",
           }}
         >
-          {project.description}
-        </p>
-      </div>
+          {thumb28x14.join("\n")}
+        </pre>
 
-      <div
-        className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-        style={{ borderColor: "var(--hairline)" }}
-      >
-        <ul
-          className="flex flex-wrap gap-1.5"
-          aria-label={`Stack for ${project.title}`}
-        >
-          {project.stack.map((tech) => (
-            <li
-              key={tech}
-              className="mono-micro border px-2 py-0.5"
-              style={{
-                borderColor: "var(--hairline)",
-                backgroundColor: "rgba(0, 0, 0, 0.45)",
-                color: "var(--text-dim)",
-              }}
-            >
-              {tech}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mono-micro flex items-center gap-3">
-          <a
-            href={project.liveUrl}
-            aria-label={`Live deployment for ${project.title} (${project.placeholderKey})`}
-            className="underline-offset-4 transition-colors hover:text-[var(--leaf-b)] hover:underline"
-            style={{ color: "var(--text)" }}
-          >
-            [ Live -&gt; ]
-          </a>
-          <a
-            href={project.repoUrl}
-            aria-label={`Source repository for ${project.title} (${project.placeholderKey})`}
-            className="underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline"
-            style={{ color: "var(--text-dim)" }}
-          >
-            [ Source ]
-          </a>
-        </div>
+        {/* True-color radial wipe (400ms) on hover/focus */}
+        <Image
+          src={project.imageSrc}
+          alt=""
+          width={240}
+          height={160}
+          unoptimized
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-[clip-path] duration-400 ease-out"
+          style={{
+            clipPath: wipeColor
+              ? "circle(100% at 50% 50%)"
+              : "circle(0% at 50% 50%)",
+          }}
+        />
       </div>
-    </article>
+    </div>
   );
 }
 
 export function Work() {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
+  const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+  const [wipeActive, setWipeActive] = useState(false);
+  const [isFineDesktop, setIsFineDesktop] = useState(false);
+
+  const plateRef = useRef<HTMLDivElement | null>(null);
+  const targetPos = useRef({ x: 0, y: 0 });
+  const currentPos = useRef({ x: 0, y: 0 });
+  const rafRef = useRef(0);
+
+  const activePlateIdx = hoveredIdx !== null ? hoveredIdx : focusedIdx;
+
+  useEffect(() => {
+    const updateMedia = () => {
+      const wide = window.innerWidth > 768;
+      const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      setIsFineDesktop(wide && fine);
+    };
+    updateMedia();
+    window.addEventListener("resize", updateMedia);
+    return () => window.removeEventListener("resize", updateMedia);
+  }, []);
+
+  useEffect(() => {
+    if (activePlateIdx === null) return;
+    let cancelled = false;
+    const id = window.requestAnimationFrame(() => {
+      if (!cancelled) setWipeActive(true);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(id);
+      setWipeActive(false);
+    };
+  }, [activePlateIdx]);
+
+  useEffect(() => {
+    if (!isFineDesktop || hoveredIdx === null) {
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      return;
+    }
+
+    const tick = () => {
+      const el = plateRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const pw = rect.width || 220;
+        const ph = rect.height || 170;
+        const clampedX = Math.max(
+          12,
+          Math.min(window.innerWidth - pw - 12, targetPos.current.x + 24)
+        );
+        const clampedY = Math.max(
+          12,
+          Math.min(window.innerHeight - ph - 12, targetPos.current.y + 24)
+        );
+
+        currentPos.current.x += (clampedX - currentPos.current.x) * 0.15;
+        currentPos.current.y += (clampedY - currentPos.current.y) * 0.15;
+        el.style.transform = `translate3d(${currentPos.current.x.toFixed(1)}px, ${currentPos.current.y.toFixed(1)}px, 0)`;
+      }
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, [isFineDesktop, hoveredIdx]);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    targetPos.current.x = e.clientX;
+    targetPos.current.y = e.clientY;
+    if (hoveredIdx === null) {
+      currentPos.current.x = Math.max(
+        12,
+        Math.min(window.innerWidth - 240, e.clientX + 24)
+      );
+      currentPos.current.y = Math.max(
+        12,
+        Math.min(window.innerHeight - 190, e.clientY + 24)
+      );
+    }
+  };
+
   return (
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24"
+      className="content-col"
+      style={{
+        paddingTop: "calc(12 * var(--cell-h))",
+        paddingBottom: "calc(12 * var(--cell-h))",
+      }}
     >
+      <SectionHeader
+        index="01"
+        label="WORK"
+        countLabel={`${PROJECTS.length} systems`}
+        headingId="work-heading"
+        title={
+          <>
+            Selected <em>Work</em>
+          </>
+        }
+      />
+
       <div
-        className="mb-10 flex flex-col justify-between gap-3 border-b pb-5 sm:flex-row sm:items-end"
-        style={{ borderColor: "var(--hairline)" }}
+        className="section-scrim relative grid grid-cols-1 lg:grid-cols-12"
+        style={
+          {
+            gap: "calc(4 * var(--cell-w))",
+            "--scrim-x": "46%",
+            "--scrim-y": "50%",
+          } as React.CSSProperties
+        }
       >
-        <h2
-          id="work-heading"
-          className="section-h2 text-[var(--text)]"
+        <ul
+          className="lg:col-span-9"
+          onMouseMove={handleMouseMove}
+          onMouseLeave={() => setHoveredIdx(null)}
         >
-          Selected <em>Work</em>
-        </h2>
-        <p
-          className="mono-micro"
-          style={{ color: "var(--text-dim)" }}
-        >
-          4 SYSTEMS · PRE-DITHERED PLATES
-        </p>
+          {PROJECTS.map((project, idx) => {
+            const num = String(idx + 1).padStart(2, "0");
+            const isDimmed =
+              activePlateIdx !== null && activePlateIdx !== idx;
+            const isExpanded = expandedIdx === idx;
+            const isHighlighted = activePlateIdx === idx;
+
+            return (
+              <li
+                key={project.id}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                className={`transition-opacity duration-200 ${
+                  isDimmed ? "opacity-40" : "opacity-100"
+                }`}
+              >
+                <div className="hairline-dashed" aria-hidden="true" />
+
+                <div
+                  className="grid grid-cols-12 items-start gap-[calc(2*var(--cell-w))]"
+                  style={{
+                    minHeight: "calc(8 * var(--cell-h))",
+                    paddingTop: "calc(2 * var(--cell-h))",
+                    paddingBottom: "calc(2 * var(--cell-h))",
+                  }}
+                >
+                  {/* Primary clickable row button for keyboard dock + mobile accordion */}
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={`work-panel-${project.id}`}
+                    onFocus={() => setFocusedIdx(idx)}
+                    onBlur={() =>
+                      setFocusedIdx((cur) => (cur === idx ? null : cur))
+                    }
+                    onClick={() =>
+                      setExpandedIdx((cur) => (cur === idx ? null : idx))
+                    }
+                    className="group col-span-12 grid cursor-pointer grid-cols-12 items-baseline gap-[calc(2*var(--cell-w))] text-left focus-visible:outline-none"
+                  >
+                    <span
+                      data-ascii-avoid="true"
+                      className="mono-micro col-span-2 md:col-span-1"
+                      style={{
+                        color: isHighlighted ? "var(--bloom)" : "var(--text-dim)",
+                      }}
+                    >
+                      {num}
+                    </span>
+
+                    <span
+                      data-ascii-avoid="true"
+                      className="col-span-8 min-w-0 md:col-span-5"
+                    >
+                      <span
+                        className="row-title block truncate transition-colors group-hover:text-[var(--bloom)] group-focus-visible:text-[var(--bloom)]"
+                        style={{
+                          color: isHighlighted ? "var(--bloom)" : "var(--text)",
+                        }}
+                      >
+                        {project.title}
+                      </span>
+                      <span
+                        className="mono-body block truncate"
+                        style={{ color: "var(--text-dim)" }}
+                      >
+                        {project.description}
+                      </span>
+                    </span>
+
+                    <span
+                      data-ascii-avoid="true"
+                      className="hidden flex-wrap gap-[calc(1*var(--cell-w))] md:col-span-3 md:flex"
+                    >
+                      {project.stack.slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="mono-micro"
+                          style={{ color: "var(--text-dim)" }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </span>
+
+                    <span
+                      data-ascii-avoid="true"
+                      className="mono-micro hidden truncate md:col-span-2 md:block md:text-right"
+                      style={{ color: "var(--text-dim)" }}
+                    >
+                      {project.year}
+                    </span>
+
+                    <span
+                      data-ascii-avoid="true"
+                      aria-hidden="true"
+                      className={`mono-body col-span-2 text-right transition-transform duration-150 md:col-span-1 ${
+                        isHighlighted ? "translate-x-[6px]" : "translate-x-0"
+                      }`}
+                      style={{
+                        color: isHighlighted ? "var(--bloom)" : "var(--text-dim)",
+                      }}
+                    >
+                      -&gt;
+                    </span>
+                  </button>
+
+                  {/* Dev 2nd line: full dot-separated stack + [ live ] [ repo ] links */}
+                  <div
+                    data-ascii-avoid="true"
+                    className="mono-micro col-span-10 col-start-3 flex flex-wrap items-center justify-between gap-x-[calc(3*var(--cell-w))] gap-y-[calc(1*var(--cell-h))] md:col-span-11 md:col-start-2"
+                    style={{ color: "var(--text-dim)" }}
+                  >
+                    <span className="normal-case tracking-[0.06em]">
+                      {project.stack.join(" · ")}
+                    </span>
+                    <span className="flex items-center gap-[calc(2*var(--cell-w))] normal-case tracking-[0.06em]">
+                      <a
+                        href={project.liveUrl}
+                        aria-label={`Live deployment for ${project.title} (${project.placeholderKey})`}
+                        className="text-[var(--text)] underline-offset-[4px] transition-colors hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)]"
+                      >
+                        [ live ]
+                      </a>
+                      <a
+                        href={project.repoUrl}
+                        aria-label={`Source repository for ${project.title} (${project.placeholderKey})`}
+                        className="text-[var(--text-dim)] underline-offset-[4px] transition-colors hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)]"
+                      >
+                        [ repo ]
+                      </a>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Touch / <=768px accordion preview */}
+                {isExpanded && (
+                  <div
+                    id={`work-panel-${project.id}`}
+                    className="pb-[calc(3*var(--cell-h))] pt-[calc(1*var(--cell-h))] md:hidden"
+                  >
+                    <div className="hairline-dashed mb-[calc(2*var(--cell-h))]" />
+                    <div
+                      data-ascii-avoid="true"
+                      className="overflow-hidden border"
+                      style={{
+                        borderColor: "var(--hairline)",
+                        backgroundColor: "rgba(0, 0, 0, 0.96)",
+                      }}
+                    >
+                      <Image
+                        src={project.imageSrc}
+                        alt={`Preview for ${project.title}`}
+                        width={360}
+                        height={220}
+                        unoptimized
+                        className="h-auto w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {idx === PROJECTS.length - 1 && (
+                  <div className="hairline-dashed" aria-hidden="true" />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Keyboard-focus docked preview (right column on lg+) */}
+        <div className="hidden lg:col-span-3 lg:block">
+          {focusedIdx !== null && hoveredIdx === null && (
+            <div
+              id="work-docked-plate"
+              className="sticky top-[calc(12*var(--cell-h))]"
+            >
+              <PreviewThumb
+                project={PROJECTS[focusedIdx]}
+                wipeColor={wipeActive}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-        {PROJECTS.map((project, idx) => (
-          <ProjectCard key={project.id} project={project} index={idx} />
-        ))}
-      </div>
+      {/* Desktop cursor-following preview (no caption) */}
+      {isFineDesktop && hoveredIdx !== null && (
+        <div
+          id="work-floating-plate"
+          ref={plateRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed left-0 top-0 z-30"
+          style={{
+            transform: "translate3d(-999px, -999px, 0)",
+          }}
+        >
+          <PreviewThumb
+            project={PROJECTS[hoveredIdx]}
+            wipeColor={wipeActive}
+          />
+        </div>
+      )}
     </section>
   );
 }

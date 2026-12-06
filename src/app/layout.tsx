@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { fontDisplay, fontLabel, fontMono } from "./fonts-v4";
+import { fontDisplay, fontMono } from "./fonts-v4";
 import "./globals.css";
 import JsonLd from "@/components/JsonLd";
 
@@ -41,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${fontDisplay.variable} ${fontMono.variable} ${fontLabel.variable}`}
+      className={`dark ${fontDisplay.variable} ${fontMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <JsonLd />

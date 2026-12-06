@@ -1,80 +1,126 @@
-export interface SpecimenAnnotation {
-  id: string;
-  latin: string;
-  skill: string;
-  /** Anchor coordinate inside specimen viewport in percent [x, y] */
-  anchor: readonly [number, number];
+export interface ExperienceEntry {
+  company: string;
+  role: string;
+  period: string;
+  highlight: string;
 }
 
 export const SITE_INFO = {
   name: "Aakarsh Singh",
+  firstName: "Aakarsh",
+  lastName: "Singh",
   monogram: [
     " ▄███▄  ▄████",
     " █   █  ▀█▄  ",
     " █████    ▀█▄",
     " █   █  ████▀",
   ] as const,
-  heroBadge: "// FULL-STACK ENGINEER & BUILDER",
-  heroSubhead: "real-time systems, AI-augmented products, clean interfaces",
-  heroCta: "[ Explore Selected Work -> ]",
+  hero: {
+    whoami: "$ whoami",
+    positioning:
+      "Built 2 E2E products & scaled AI/backend systems to 20M+ users.",
+    stack: [
+      "Java",
+      "Python",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "PostgreSQL",
+      "Redis",
+      "AWS",
+    ] as const,
+    primaryCta: "[ Selected work -> ]",
+    githubCta: "[ GitHub ]",
+    githubUrl: "{{GITHUB_URL}}",
+    contactCta: "[ Contact ]",
+    roleTitle: "FULL-STACK & AI SYSTEMS ENGINEER",
+    availability: "IIIT BHOPAL '27",
+  },
   about: {
-    specimenFig: "Fig. 03 — Nodus realtimus",
-    bio: "Full-stack and real-time systems engineer focused on resilient backends, low-latency event streams, and authored interfaces that hold up under production traffic.",
-    philosophy:
-      "Treat software like printmaking on a terminal grid: strip away ornament until only structure, timing, and legible signal remain.",
+    bioParagraphs: [
+      "B.Tech in Information Technology at IIIT Bhopal (2023–2027). Currently SDE Intern at Foyer Tech building Merlin AI and Thine—scaling React architecture to 2M+ active users and backends serving 3,000 req/s.",
+      "Previously Founding Engineer at CherrieDate (10k+ MAU, sub-200ms latency, -60% AWS spend) and SDE Intern at Faym (100M+ document pipelines, 7.5M+ users).",
+    ] as const,
     stackGroups: [
       {
-        label: "LANGUAGES",
-        items: ["Java", "Python", "TS/JS", "Dart", "SQL"],
+        label: "Languages",
+        items: ["Java", "Python", "TypeScript", "JavaScript", "SQL"],
       },
       {
-        label: "FRAMEWORKS",
-        items: ["React", "Next.js", "Node", "Flutter"],
+        label: "Frontend",
+        items: ["React", "Next.js", "React Native", "Tailwind CSS"],
       },
       {
-        label: "DATA & CACHE",
-        items: ["MongoDB", "PostgreSQL", "Redis"],
+        label: "Backend & AI",
+        items: ["Node.js", "Express", "Socket.IO", "RAG", "AI Agents"],
       },
       {
-        label: "INFRASTRUCTURE",
-        items: ["AWS", "Docker"],
+        label: "Data",
+        items: ["PostgreSQL", "MongoDB", "Redis", "Amazon RDS"],
+      },
+      {
+        label: "Cloud & Ops",
+        items: ["AWS (EC2, RDS, S3)", "Docker", "Kubernetes", "CI/CD"],
       },
     ],
-    specimenAnnotations: [
+    experience: [
       {
-        id: "sp-1",
-        latin: "Nodus realtimus",
-        skill: "Socket.IO · WebSockets",
-        anchor: [28, 22],
+        company: "Foyer Tech (Merlin AI & Thine)",
+        role: "SDE Intern",
+        period: "Sep 2026 – Present",
+        highlight: "0→2M+ users, agentic tooling (+23% engagement), 3k req/s (-20% latency)",
       },
       {
-        id: "sp-2",
-        latin: "Radix distribuens",
-        skill: "PostgreSQL · Redis",
-        anchor: [68, 46],
+        company: "Faym",
+        role: "SDE Intern",
+        period: "Jul – Aug 2026",
+        highlight: "100M+ doc pipelines (-79% load time), fraud detection across 7.5M+ users",
       },
       {
-        id: "sp-3",
-        latin: "Frons reactiva",
-        skill: "Next.js · TypeScript",
-        anchor: [24, 68],
+        company: "CherrieDate Pvt Ltd",
+        role: "Founding Engineer",
+        period: "Jan – Jun 2026",
+        highlight: "10k+ MAU E2E launch, 250k+ daily reqs, +35% ELO matches, -60% AWS spend",
       },
       {
-        id: "sp-4",
-        latin: "Stratum nubis",
-        skill: "AWS · Docker",
-        anchor: [66, 82],
+        company: "Aitreya Tech Solutions",
+        role: "SDE Intern",
+        period: "Oct – Dec 2025",
+        highlight: "Real-time Socket.IO chat (5,000+ concurrent) & OpenAI workflow assistant",
       },
-    ] satisfies readonly SpecimenAnnotation[],
+      {
+        company: "Wvintech Solution Malaysia",
+        role: "Full Stack Developer",
+        period: "Mar – Aug 2025",
+        highlight: "ERP microservices (15k+ records), -35% RDS latency, CI/CD with AWS Lambda",
+      },
+    ] satisfies readonly ExperienceEntry[],
+    achievements: [
+      {
+        id: "01",
+        text: "First Runner-Up, Google Ideathon — 2nd of 500+ for AI weather app.",
+      },
+      {
+        id: "02",
+        text: "Open-Source Contributor — Merged PR #6388 into HeroUI.",
+      },
+      {
+        id: "03",
+        text: "CodeChef 3-Star (Max 1774, global rank < 300) · 800+ DSA solved.",
+      },
+    ] as const,
   },
   contact: {
-    headline: "Let's build something memorable",
-    email: "{{EMAIL}}",
+    email: "singhaakarsh28@gmail.com",
     socials: [
       { label: "[ GitHub ]", href: "{{GITHUB_URL}}", key: "github" },
-      { label: "[ X / Twitter ]", href: "{{X_URL}}", key: "x" },
-      { label: "[ LinkedIn ]", href: "{{LINKEDIN_URL}}", key: "linkedin" },
+      {
+        label: "[ LinkedIn ]",
+        href: "https://www.linkedin.com/in/aakarsh-singh-b27a5228b",
+        key: "linkedin",
+      },
+      { label: "[ LeetCode ]", href: "{{LEETCODE_URL}}", key: "leetcode" },
     ] as const,
   },
 } as const;
-

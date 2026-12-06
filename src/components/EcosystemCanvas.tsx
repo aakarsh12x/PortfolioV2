@@ -55,11 +55,11 @@ export function EcosystemCanvas() {
     if (typeof w.requestIdleCallback === "function") {
       idleHandle = w.requestIdleCallback(() => {
         void mountEngine();
-      }, { timeout: 250 });
+      }, { timeout: 600 });
     } else {
       timeoutHandle = window.setTimeout(() => {
         void mountEngine();
-      }, 32);
+      }, 120);
     }
 
     const syncMode = () => {
@@ -76,6 +76,10 @@ export function EcosystemCanvas() {
       const detail = (e as CustomEvent<{ x: number; y: number }>).detail;
       handleRef.current?.pulseAttractor(detail?.x ?? 0.5, detail?.y ?? 0.5);
     };
+    const onDensity = (e: Event) => {
+      const d = (e as CustomEvent<number>).detail;
+      if (typeof d === "number") handleRef.current?.setDensity(d);
+    };
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     mq.addEventListener("change", syncMode);
@@ -84,6 +88,7 @@ export function EcosystemCanvas() {
     window.addEventListener("eco:plant", onPlant);
     window.addEventListener("eco:gust", onGust);
     window.addEventListener("eco:attractor", onAttractor);
+    window.addEventListener("eco:density", onDensity);
 
     return () => {
       cancelled = true;
@@ -93,6 +98,7 @@ export function EcosystemCanvas() {
       window.removeEventListener("eco:plant", onPlant);
       window.removeEventListener("eco:gust", onGust);
       window.removeEventListener("eco:attractor", onAttractor);
+      window.removeEventListener("eco:density", onDensity);
       if (idleHandle !== null && typeof w.cancelIdleCallback === "function") {
         w.cancelIdleCallback(idleHandle);
       }

@@ -394,8 +394,11 @@ export class GardenLayer {
     for (let i = 0; i < MAX_PLANTS; i++) this.plants[i].active = false;
 
     const bottomBandStart = Math.floor(rows * 0.62); // lowest 38%
-    const midBandStart = Math.floor(rows * 0.40); // 60% up from bottom
     const marginCols = Math.max(6, Math.floor(cols * 0.22));
+    // V7 Hero Garden Valley: left 55% width in top 78% keeps plant height <= 14% viewport, no canopy
+    const valleyEndCol = Math.floor(cols * 0.55);
+    const leftMaxH = Math.max(1, Math.floor(rows * 0.14));
+    const leftFloorStart = Math.floor(rows * 0.86);
 
     // Build 8 species clusters across the meadow
     const clusterCount = 8;
@@ -443,6 +446,13 @@ export class GardenLayer {
         bottomBandStart + 2 + Math.floor(Math.pow(this.rng(), 0.7) * (rows - bottomBandStart - 2))
       );
       p.maxHeight = Math.max(1, Math.min(3, Math.round(this.logNormal(0.55, 0.55))));
+      if (p.baseCol < valleyEndCol) {
+        p.baseRow = Math.min(
+          rows - 1,
+          leftFloorStart + Math.floor(this.rng() * Math.max(1, rows - leftFloorStart))
+        );
+        p.maxHeight = Math.min(p.maxHeight, leftMaxH);
+      }
       p.lean = (this.rng() - 0.5) * 0.6;
       p.phase = this.rng() * Math.PI * 2;
       p.cycleDur = 75 + this.rng() * 45;
@@ -471,7 +481,7 @@ export class GardenLayer {
         : Math.floor(this.rng() * cols);
       p.baseRow = Math.min(
         rows - 1,
-        bottomBandStart + 4 + Math.floor(this.rng() * Math.max(2, rows - bottomBandStart - 4))
+        Math.floor(rows * 0.72) + Math.floor(this.rng() * Math.max(2, rows - Math.floor(rows * 0.72)))
       );
       p.species =
         i % 7 === 0
@@ -482,7 +492,14 @@ export class GardenLayer {
               ? Species.FERN
               : Species.TALL_GRASS;
       p.variant = (i % 3) as 0 | 1 | 2;
-      p.maxHeight = Math.max(4, Math.min(10, Math.round(this.logNormal(1.8, 0.48))));
+      p.maxHeight = Math.max(3, Math.min(7, Math.round(this.logNormal(1.45, 0.42))));
+      if (p.baseCol < valleyEndCol) {
+        p.baseRow = Math.min(
+          rows - 1,
+          leftFloorStart + Math.floor(this.rng() * Math.max(1, rows - leftFloorStart))
+        );
+        p.maxHeight = Math.min(p.maxHeight, leftMaxH);
+      }
       p.lean = (this.rng() - 0.5) * 0.75;
       p.phase = this.rng() * Math.PI * 2;
       p.cycleDur = 60 + this.rng() * 60;
@@ -521,15 +538,22 @@ export class GardenLayer {
         p.baseCol = 2 + Math.floor(this.rng() * Math.max(1, cols - 4));
         p.species = midSpeciesPool[i % midSpeciesPool.length];
       }
-      // Mid plants root mostly in lower 30%, with lush margin clusters reaching mid band
+      // Mid plants root mostly in lower 28%, with lush margin clusters gently reaching bottom-mid
       const inMargin = p.baseCol < marginCols || p.baseCol >= cols - marginCols;
-      const minR = inMargin ? midBandStart + 1 : bottomBandStart + 2;
+      const minR = inMargin ? bottomBandStart : Math.floor(rows * 0.72);
       p.baseRow = Math.min(
         rows - 1,
         minR + Math.floor(Math.pow(this.rng(), inMargin ? 0.85 : 0.6) * Math.max(2, rows - minR))
       );
       p.variant = (i % 3) as 0 | 1 | 2;
-      p.maxHeight = Math.max(8, Math.min(18, Math.round(this.logNormal(2.4, 0.5))));
+      p.maxHeight = Math.max(5, Math.min(12, Math.round(this.logNormal(1.9, 0.45))));
+      if (p.baseCol < valleyEndCol) {
+        p.baseRow = Math.min(
+          rows - 1,
+          leftFloorStart + Math.floor(this.rng() * Math.max(1, rows - leftFloorStart))
+        );
+        p.maxHeight = Math.min(p.maxHeight, leftMaxH);
+      }
       p.lean = (this.rng() - 0.5) * 0.9;
       p.phase = this.rng() * Math.PI * 2;
       p.cycleDur = 60 + this.rng() * 60;
@@ -546,9 +570,9 @@ export class GardenLayer {
       p.seedReleased = false;
     }
 
-    // 4. Plane 3: Foreground giants (left/right margins, 25-45% viewport height)
-    const giantMinH = Math.max(14, Math.round(rows * 0.27));
-    const giantMaxH = Math.max(20, Math.round(rows * 0.46));
+    // 4. Plane 3: Foreground giants (right margin keeps full height; left margin <= 14% valley cap)
+    const giantMinH = Math.max(10, Math.round(rows * 0.18));
+    const giantMaxH = Math.max(16, Math.round(rows * 0.34));
     const giantSpecies: Species[] = [
       Species.FOXGLOVE,
       Species.LUPINE,
@@ -559,16 +583,22 @@ export class GardenLayer {
       const p = this.plants[idx];
       p.active = true;
       p.plane = Plane.FRONT;
-      const isLeft = i % 2 === 0;
-      p.baseCol = isLeft
-        ? Math.max(2, Math.floor(this.rng() * marginCols))
-        : Math.min(cols - 3, cols - 1 - Math.floor(this.rng() * marginCols));
-      p.baseRow = rows - 1 - Math.floor(this.rng() * 26);
+      const isRight = i % 4 !== 0;
+      p.baseCol = isRight
+        ? Math.min(cols - 3, cols - 1 - Math.floor(this.rng() * (cols - valleyEndCol)))
+        : Math.max(2, Math.floor(this.rng() * marginCols));
       p.species = giantSpecies[i % giantSpecies.length];
       p.variant = (i % 3) as 0 | 1 | 2;
-      const h = Math.round(this.logNormal(Math.log((giantMinH + giantMaxH) * 0.58), 0.35));
-      p.maxHeight = Math.max(giantMinH, Math.min(giantMaxH, h));
-      p.lean = isLeft ? 0.25 + this.rng() * 0.4 : -0.25 - this.rng() * 0.4;
+      if (p.baseCol >= valleyEndCol) {
+        p.baseRow = rows - 1 - Math.floor(this.rng() * 14);
+        const h = Math.round(this.logNormal(Math.log((giantMinH + giantMaxH) * 0.62), 0.35));
+        p.maxHeight = Math.max(giantMinH, Math.min(giantMaxH, h));
+        p.lean = -0.25 - this.rng() * 0.4;
+      } else {
+        p.baseRow = rows - 1 - Math.floor(this.rng() * Math.max(1, rows - leftFloorStart));
+        p.maxHeight = Math.max(4, Math.min(leftMaxH, Math.round(leftMaxH * (0.65 + this.rng() * 0.35))));
+        p.lean = 0.2 + this.rng() * 0.35;
+      }
       p.phase = this.rng() * Math.PI * 2;
       p.cycleDur = 70 + this.rng() * 50;
       p.age = this.rng() * p.cycleDur;
@@ -584,25 +614,18 @@ export class GardenLayer {
       p.seedReleased = false;
     }
 
-    // 5. Plane 4: Canopy (hanging vines & drooping fronds from TOP edge and upper corners)
+    // 5. Plane 4: Canopy (right side only — zero canopy in left 55% Hero valley)
     for (let i = 0; i < nCanopy && idx < MAX_PLANTS; i++, idx++) {
       const p = this.plants[idx];
       p.active = true;
       p.plane = Plane.CANOPY;
       p.species = Species.VINE;
       p.variant = (i % 3) as 0 | 1 | 2;
-      // Mostly upper corners so center Hero text valley stays <= 5%
-      const inCorner = this.rng() < 0.85;
-      if (inCorner) {
-        const leftCorner = i % 2 === 0;
-        p.baseCol = leftCorner
-          ? Math.floor(this.rng() * marginCols)
-          : cols - 1 - Math.floor(this.rng() * marginCols);
-        p.maxHeight = 6 + Math.floor(this.rng() * 10); // 6..15 cells hanging down
-      } else {
-        p.baseCol = marginCols + Math.floor(this.rng() * Math.max(1, cols - marginCols * 2));
-        p.maxHeight = 2 + Math.floor(this.rng() * 2); // short top fringe hidden behind sticky nav blur
-      }
+      p.baseCol = Math.min(
+        cols - 2,
+        valleyEndCol + 2 + Math.floor(this.rng() * Math.max(2, cols - valleyEndCol - 3))
+      );
+      p.maxHeight = 4 + Math.floor(this.rng() * 6);
       p.baseRow = 0;
       p.lean = (this.rng() - 0.5) * 0.6;
       p.phase = this.rng() * Math.PI * 2;
@@ -663,14 +686,15 @@ export class GardenLayer {
     this.mossGlyphs = new Uint16Array(nCells);
     this.mossBuckets = new Uint8Array(nCells);
     this.mossAlphas = new Float32Array(nCells);
-    const groundStart = Math.floor(rows * 0.62);
+    const groundStart = Math.floor(rows * 0.72);
     const mossGlyphPool = [G_DOT, G_COMMA, G_COLON, G_SEMI, G_TICK, G_BTICK, G_TILDE];
     for (let r = groundStart; r < rows; r++) {
       const depthFrac = (r - groundStart) / Math.max(1, rows - groundStart);
-      // Dense wild meadow moss floor (>= 75% bottom coverage with natural gaps)
+      // Dense wild meadow moss floor (confined to bottom 14% on left 55% valley)
       const keepProb = 0.42 + depthFrac * 0.46;
       const rowOff = r * cols;
       for (let c = 0; c < cols; c++) {
+        if (c < valleyEndCol && r < leftFloorStart) continue;
         if (this.rng() < keepProb) {
           this.mossGlyphs[rowOff + c] = mossGlyphPool[(c * 7 + r * 13) % mossGlyphPool.length];
           this.mossBuckets[rowOff + c] = this.rng() < 0.35 ? BUCKET.LEAF_A : BUCKET.LEAF_DEEP;
@@ -1449,6 +1473,7 @@ export class GardenLayer {
       for (let c = 0; c < this.cols; c++) {
         const srcC = c - rowShear;
         if (srcC < 0 || srcC >= this.cols) continue;
+        if (grid.isHeroValley(c, r)) continue;
         const idx = rowOff + srcC;
         const g = this.backCache.glyphs[idx];
         if (g === 0) continue;
@@ -1478,6 +1503,7 @@ export class GardenLayer {
             finalCol += pointerX > hx ? 1 : pointerX < hx ? -1 : 0;
           }
         }
+        if (grid.isHeroValley(finalCol, r)) return;
         grid.setCell(finalCol, r, g, b, a, prio);
       });
     }

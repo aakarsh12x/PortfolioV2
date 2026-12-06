@@ -28,11 +28,11 @@ export const BUCKET = {
 } as const;
 
 export const BUCKET_COLORS: readonly string[] = [
-  "#5EEAD4", // 0: wing-a
-  "#7DD6E8", // 1: wing-a -> wing-b
-  "#A78BFA", // 2: wing-b
-  "#D39AE7", // 3: wing-b -> wing-c
-  "#F9A8D4", // 4: wing-c
+  "#D96B27", // 0: burnt monarch orange (outer wing margin)
+  "#E8833A", // 1: warm amber-orange
+  "#F29F58", // 2: mid tangerine
+  "#F6B87A", // 3: warm apricot
+  "#F4CBA0", // 4: golden peach (--bloom-hi inner wing shimmer)
   "#2F523E", // 5: foliage deep
   "#4F7F63", // 6: --leaf-a
   "#669376", // 7: foliage mid
@@ -42,7 +42,7 @@ export const BUCKET_COLORS: readonly string[] = [
   "#F4CBA0", // 11: --bloom-hi
   "#8A8A85", // 12: --text-dim
   "#BDB8AC", // 13: --stem
-  "#5EEAD4", // 14: trail teal
+  "#F29F58", // 14: trail warm amber
   "#EDEAE3", // 15: trail ivory
 ];
 
