@@ -105,6 +105,7 @@ export function createEcosystem(
   let pointerSpeed = 0;
 
   let lastScrollY = typeof window !== "undefined" ? window.scrollY : 0;
+  let scrollFactor = 0;
   let avoidDirty = true;
 
   let atlas: GlyphAtlas | null = null;
@@ -259,6 +260,13 @@ export function createEcosystem(
     }
 
     const scrollY = window.scrollY || 0;
+    const targetScrollT = Math.max(
+      0,
+      Math.min(1, scrollY / Math.max(240, grid.metrics.height * 0.65))
+    );
+    scrollFactor = reducedMotion
+      ? targetScrollT
+      : scrollFactor + (targetScrollT - scrollFactor) * Math.min(1, dtSec * 6.0);
 
     garden.update(
       dtSec,
@@ -269,7 +277,8 @@ export function createEcosystem(
       pointerVx,
       pointerVy,
       pointerActive,
-      reducedMotion
+      reducedMotion,
+      scrollFactor
     );
 
     butterflies.update(
@@ -283,7 +292,8 @@ export function createEcosystem(
       pointerActive,
       idleMs,
       pointerSpeed,
-      reducedMotion
+      reducedMotion,
+      scrollFactor
     );
 
     grid.clearNext();

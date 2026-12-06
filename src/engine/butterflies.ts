@@ -3,7 +3,7 @@ import type { GardenLayer } from "./garden";
 import type { CellGrid } from "./grid";
 import { createRng, type NoiseField } from "./noise";
 
-const MAX_BUTTERFLIES = 7;
+const MAX_BUTTERFLIES = 12;
 const TRAIL_CAP = 12;
 
 const G_DOT = glyphId(".");
@@ -220,7 +220,9 @@ export class ButterflyLayer {
   private pool: Butterfly[] = Array.from({ length: MAX_BUTTERFLIES }, createEmptyButterfly);
   private viewportW = 1440;
   private viewportH = 900;
+  private baseCount = 7;
   private activeCount = 7;
+  private scrolledAway = false;
   private rng: () => number;
   private seed: number;
   private attrX = 0;
@@ -271,16 +273,16 @@ export class ButterflyLayer {
         : viewportW >= 768
           ? 5
           : 3;
-    this.activeCount = targetCount;
+    this.baseCount = targetCount;
+    this.activeCount = this.scrolledAway ? 0 : targetCount;
 
     for (let i = 0; i < MAX_BUTTERFLIES; i++) {
       const b = this.pool[i];
+      b.active = !this.scrolledAway && i < targetCount;
       if (i >= targetCount) {
-        b.active = false;
+        b.trailAge.fill(99);
         continue;
       }
-
-      b.active = true;
       const layer: 0 | 1 | 2 =
         reducedMotion ? (i === 0 ? 0 : 2) : ((i % 3) as 0 | 1 | 2);
       b.layer = layer;
@@ -360,22 +362,95 @@ export class ButterflyLayer {
     fleeingCount: number;
     perchingCount: number;
   } {
+    let activeCount = 0;
     let orbitingCount = 0;
     let fleeingCount = 0;
     let perchingCount = 0;
-    for (let i = 0; i < this.activeCount; i++) {
+    const limit = Math.min(MAX_BUTTERFLIES, this.activeCount);
+    for (let i = 0; i < limit; i++) {
       const b = this.pool[i];
       if (!b.active) continue;
+      activeCount++;
       if (b.orbitTimer > 0) orbitingCount++;
       if (Math.hypot(b.fleeVx, b.fleeVy) > 15) fleeingCount++;
       if (b.perchTimer > 0) perchingCount++;
     }
     return {
-      activeCount: this.activeCount,
+      activeCount,
       orbitingCount,
       fleeingCount,
       perchingCount,
     };
+  }
+
+  private triggerScrollFlush(scrollY: number, reducedMotion: boolean): void {
+    this.scrolledAway = true;
+    const w = this.viewportW;
+    const h = this.viewportH;
+    if (reducedMotion) {
+      for (let i = 0; i < MAX_BUTTERFLIES; i++) {
+        this.pool[i].active = false;
+      }
+      this.activeCount = 0;
+      return;
+    }
+
+    // Wake all 12 pool slots so a visible burst flushes upward & outward beyond the viewport
+    this.activeCount = MAX_BUTTERFLIES;
+    for (let i = 0; i < MAX_BUTTERFLIES; i++) {
+      const b = this.pool[i];
+      if (i < this.baseCount && b.active) {
+        b.y = this.screenY(b, scrollY, h);
+      } else {
+        b.active = true;
+        b.layer = (i % 3) as 0 | 1 | 2;
+        b.species = i % 2 === 0 ? 0 : 1;
+        b.baseAlpha = b.layer === 0 ? 0.65 : b.layer === 1 ? 0.88 : 1.0;
+        b.parallaxFactor = 0.1 + b.layer * 0.15;
+        b.speed = 70 + this.rng() * 35;
+        b.flapHz = 9 + this.rng() * 4.5;
+        b.bobAmp = b.species === 0 ? 5.5 : 2.8;
+        b.flapPhase = this.rng() * Math.PI * 2;
+        b.x = w * (0.12 + this.rng() * 0.78);
+        b.y = h * (0.64 + this.rng() * 0.28);
+        b.trailAge.fill(99);
+        b.trailHead = 0;
+      }
+      b.orbitTimer = 0;
+      b.perchTimer = 0;
+      b.perchPlantIdx = -1;
+      const spreadX = (b.x - w * 0.45) * 0.5 + (this.rng() - 0.5) * 180;
+      b.fleeVx = spreadX;
+      b.fleeVy = -(250 + this.rng() * 190);
+      b.heading = Math.atan2(b.fleeVy, b.fleeVx);
+    }
+  }
+
+  private respawnHeroReturn(): void {
+    this.scrolledAway = false;
+    const w = this.viewportW;
+    const h = this.viewportH;
+    this.activeCount = this.baseCount;
+    for (let i = 0; i < MAX_BUTTERFLIES; i++) {
+      const b = this.pool[i];
+      if (i >= this.baseCount) {
+        b.active = false;
+        continue;
+      }
+      b.active = true;
+      const fromRight = i % 3 !== 0;
+      b.x = fromRight ? w + 18 + this.rng() * 35 : -(18 + this.rng() * 35);
+      b.y = h * (0.16 + ((i * 0.19) % 0.65));
+      b.heading = fromRight ? Math.PI + (this.rng() - 0.5) * 0.6 : (this.rng() - 0.5) * 0.6;
+      b.fleeVx = 0;
+      b.fleeVy = 0;
+      b.orbitTimer = 0;
+      b.perchTimer = 0;
+      b.perchCooldown = 2 + this.rng() * 5;
+      b.perchPlantIdx = -1;
+      b.trailAge.fill(99);
+      this.pickBezier(b, w, h);
+    }
   }
 
   update(
@@ -389,11 +464,18 @@ export class ButterflyLayer {
     pointerActive: boolean,
     pointerIdleMs: number,
     pointerSpeed: number,
-    reducedMotion: boolean
+    reducedMotion: boolean,
+    scrollFactor = 0
   ): void {
     const w = this.viewportW;
     const h = this.viewportH;
     const margin = 80;
+
+    if (!this.scrolledAway && scrollFactor >= 0.08) {
+      this.triggerScrollFlush(scrollY, reducedMotion);
+    } else if (this.scrolledAway && scrollFactor <= 0.04) {
+      this.respawnHeroReturn();
+    }
 
     if (this.attrTimer > 0) {
       this.attrTimer = Math.max(0, this.attrTimer - dtSec);
@@ -422,8 +504,12 @@ export class ButterflyLayer {
       const b = this.pool[i];
       if (!b.active) continue;
 
-      const sy = this.screenY(b, scrollY, h);
-      const effectiveHz = b.perchTimer > 0 ? 2.4 : b.flapHz;
+      const sy = this.scrolledAway ? b.y : this.screenY(b, scrollY, h);
+      const effectiveHz = this.scrolledAway
+        ? b.flapHz * 1.35
+        : b.perchTimer > 0
+          ? 2.4
+          : b.flapHz;
       b.flapPhase += dtSec * effectiveHz * Math.PI * 2;
 
       if (b.orbitTimer < 0) {
@@ -451,8 +537,9 @@ export class ButterflyLayer {
         }
       }
 
-      // Perch on a blooming flower when cooldown expires
+      // Perch on a blooming flower when cooldown expires (only while at Hero)
       if (
+        !this.scrolledAway &&
         !reducedMotion &&
         b.perchTimer <= 0 &&
         b.perchCooldown <= 0 &&
@@ -503,7 +590,11 @@ export class ButterflyLayer {
 
       let desiredAngle = b.heading;
 
-      if (!reducedMotion && b.orbitTimer > 0) {
+      if (this.scrolledAway) {
+        // Steer upward & outward past viewport boundary so flushed swarm leaves screen cleanly
+        const horizBias = ((b.x / Math.max(1, w)) - 0.45) * 0.85;
+        desiredAngle = -Math.PI * 0.5 + horizBias;
+      } else if (!reducedMotion && b.orbitTimer > 0) {
         b.orbitTimer -= dtSec;
         b.orbitAngle += b.orbitDir * dtSec * 2.1;
         const tx = pointerX + Math.cos(b.orbitAngle) * b.orbitRadius;
@@ -590,32 +681,45 @@ export class ButterflyLayer {
       else if (delta < -maxTurn) delta = -maxTurn;
       b.heading += delta;
 
-      b.fleeVx *= Math.exp(-dtSec * 3.5);
-      b.fleeVy *= Math.exp(-dtSec * 3.5);
+      const fleeDecay = Math.exp(-dtSec * (this.scrolledAway ? 0.65 : 3.5));
+      b.fleeVx *= fleeDecay;
+      b.fleeVy *= fleeDecay;
 
       b.vx = Math.cos(b.heading) * b.speed + b.fleeVx;
       b.vy = Math.sin(b.heading) * b.speed + b.fleeVy;
       b.x += b.vx * dtSec;
       b.y += b.vy * dtSec;
 
-      let wrapped = false;
-      if (b.x < -margin) {
-        b.x = w + margin * 0.75;
-        wrapped = true;
-      } else if (b.x > w + margin) {
-        b.x = -margin * 0.75;
-        wrapped = true;
-      }
-      if (b.y < -margin) {
-        b.y = h + margin * 0.75;
-        wrapped = true;
-      } else if (b.y > h + margin) {
-        b.y = -margin * 0.75;
-        wrapped = true;
-      }
-      if (wrapped) {
-        b.trailAge.fill(99);
-        this.pickBezier(b, w, h);
+      if (this.scrolledAway) {
+        if (
+          b.x < -margin ||
+          b.x > w + margin ||
+          b.y < -margin ||
+          b.y > h + margin
+        ) {
+          b.active = false;
+          b.trailAge.fill(99);
+        }
+      } else {
+        let wrapped = false;
+        if (b.x < -margin) {
+          b.x = w + margin * 0.75;
+          wrapped = true;
+        } else if (b.x > w + margin) {
+          b.x = -margin * 0.75;
+          wrapped = true;
+        }
+        if (b.y < -margin) {
+          b.y = h + margin * 0.75;
+          wrapped = true;
+        } else if (b.y > h + margin) {
+          b.y = -margin * 0.75;
+          wrapped = true;
+        }
+        if (wrapped) {
+          b.trailAge.fill(99);
+          this.pickBezier(b, w, h);
+        }
       }
 
       for (let t = 0; t < TRAIL_CAP; t++) {
@@ -666,8 +770,10 @@ export class ButterflyLayer {
           const alpha = b.baseAlpha * 0.62 * norm;
           if (alpha <= 0.05) continue;
 
-          const ty =
-            ((b.trailY[t] - parallaxOffsetY) % totalH + totalH) % totalH;
+          const ty = this.scrolledAway
+            ? b.trailY[t]
+            : ((b.trailY[t] - parallaxOffsetY) % totalH + totalH) % totalH;
+          if (ty < -cellH || ty > totalH + cellH) continue;
           const col = Math.floor(b.trailX[t] / cellW);
           const row = Math.floor(ty / cellH);
           grid.setCell(
@@ -683,8 +789,9 @@ export class ButterflyLayer {
 
       // 2. Dense mirrored butterfly silhouette
       const bobY = Math.sin(b.flapPhase) * b.bobAmp;
-      const screenY =
-        ((b.y + bobY - parallaxOffsetY) % totalH + totalH) % totalH;
+      const screenY = this.scrolledAway
+        ? b.y + bobY
+        : ((b.y + bobY - parallaxOffsetY) % totalH + totalH) % totalH;
       const centerCol = Math.round(b.x / cellW);
 
       const phaseNorm = ((b.flapPhase / (Math.PI * 2)) % 1 + 1) % 1;

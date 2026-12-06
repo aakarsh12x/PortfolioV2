@@ -302,6 +302,8 @@ export class GardenLayer {
   private rng: () => number;
 
   private introElapsed = 0;
+  private scrollT = 0; // 0 = Hero (full height/anim), 1 = Scrolled down (compact turf)
+  private lastCacheScrollT = -1;
   private qualityLevel = 0; // 0..5 governor step-downs
   private gustBoost = 0;
 
@@ -865,9 +867,15 @@ export class GardenLayer {
     pointerVx: number,
     pointerVy: number,
     pointerActive: boolean,
-    reducedMotion: boolean
+    reducedMotion: boolean,
+    scrollFactor = 0
   ): void {
     this.introElapsed = Math.min(4.0, this.introElapsed + dtSec);
+    this.scrollT = Math.max(0, Math.min(1, scrollFactor));
+    if (Math.abs(this.scrollT - this.lastCacheScrollT) > 0.03) {
+      this.lastCacheScrollT = this.scrollT;
+      this.backCacheDirty = true;
+    }
     if (this.gustBoost > 0.001) {
       this.gustBoost *= Math.exp(-dtSec * 1.5);
     } else {
@@ -1205,7 +1213,12 @@ export class GardenLayer {
     else if (p.stage === PlantStage.WILT) stageScale = 0.88;
     else if (p.stage === PlantStage.SEEDING) stageScale = 0.75;
 
-    const hCells = Math.max(1, Math.round(p.maxHeight * stageScale * intro));
+    // Shorten grass smoothly when scrolling past Hero (1.0 -> 0.28)
+    const scrollShrink = 1 - this.scrollT * 0.72;
+    const hCells = Math.max(
+      1,
+      Math.round(p.maxHeight * stageScale * intro * scrollShrink)
+    );
 
     // Fog / depth luminance & hue tuning per plane
     let baseAlpha = 0.65;
@@ -1223,7 +1236,8 @@ export class GardenLayer {
       baseAlpha = 0.92;
       prioBase = 20;
     } else if (p.plane === Plane.CANOPY) {
-      baseAlpha = 0.36;
+      baseAlpha = 0.36 * Math.max(0, 1 - this.scrollT * 1.8);
+      if (baseAlpha <= 0.04) return;
       prioBase = 11;
     }
 
@@ -1428,7 +1442,9 @@ export class GardenLayer {
     const nowMs = timeSec * 1000;
 
     // 1. Static moss turf carpet composited un-sheared directly (zero dirty-cell churn)
-    const mossStartRow = Math.floor(this.rows * 0.62);
+    // Shortens smoothly toward bottom edge when scrolled down past Hero
+    const baseMossFrac = 0.62 + this.scrollT * 0.29;
+    const mossStartRow = Math.floor(this.rows * baseMossFrac);
     for (let r = mossStartRow; r < this.rows; r++) {
       const rowOff = r * this.cols;
       for (let c = 0; c < this.cols; c++) {
@@ -1510,11 +1526,14 @@ export class GardenLayer {
 
     if (reducedMotion) return;
 
+    const ambientVis = Math.max(0, 1 - this.scrollT * 1.5);
+    if (ambientVis <= 0.04) return;
+
     // 3. Dew sparkles
     for (let d = 0; d < MAX_DEW; d++) {
       const dw = this.dew[d];
       if (!dw.active) continue;
-      const a = Math.sin((dw.age / dw.life) * Math.PI) * 0.95;
+      const a = Math.sin((dw.age / dw.life) * Math.PI) * 0.95 * ambientVis;
       grid.setCell(dw.col, dw.row, dw.age < 0.2 ? G_SPARK : G_MIDDOT, BUCKET.TRAIL_IVORY, a, 24);
     }
 
@@ -1525,7 +1544,7 @@ export class GardenLayer {
       const col = Math.floor(fp.x / this.cellW);
       const row = Math.floor(fp.y / this.cellH);
       const fade = 1 - fp.age / fp.life;
-      grid.setCell(col, row, fp.glyph, fp.bucket, 0.85 * fade, 23);
+      grid.setCell(col, row, fp.glyph, fp.bucket, 0.85 * fade * ambientVis, 23);
     }
 
     // 5. Fireflies / Spores (3 size classes, soft flicker 1.5-4s)
@@ -1539,7 +1558,7 @@ export class GardenLayer {
       const flicker = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin((t / f.flickerPeriod) * Math.PI * 2 + f.phase));
       const g = f.sizeClass === 2 ? G_STAR : f.sizeClass === 1 ? G_MIDDOT : G_DOT;
       const b = f.sizeClass === 2 ? BUCKET.BLOOM_HI : i % 3 === 0 ? BUCKET.TRAIL_TEAL : BUCKET.TRAIL_IVORY;
-      grid.setCell(col, row, g, b, flicker * 0.85, 22);
+      grid.setCell(col, row, g, b, flicker * 0.85 * ambientVis, 22);
     }
 
     // 6. Dragonflies / Moths (mid plane fast darting)
@@ -1551,9 +1570,9 @@ export class GardenLayer {
       if (grid.isHeroValley(col, row)) continue;
       const wingUp = Math.sin(d.phase) > 0;
       const wingG = wingUp ? G_TILDE : G_MINUS;
-      grid.setCell(col, row, G_PLUS, BUCKET.WING_0, 0.85, 25);
-      grid.setCell(col - 1, row, wingG, BUCKET.TRAIL_TEAL, 0.7, 24);
-      grid.setCell(col + 1, row, wingG, BUCKET.TRAIL_TEAL, 0.7, 24);
+      grid.setCell(col, row, G_PLUS, BUCKET.WING_0, 0.85 * ambientVis, 25);
+      grid.setCell(col - 1, row, wingG, BUCKET.TRAIL_TEAL, 0.7 * ambientVis, 24);
+      grid.setCell(col + 1, row, wingG, BUCKET.TRAIL_TEAL, 0.7 * ambientVis, 24);
     }
   }
 
