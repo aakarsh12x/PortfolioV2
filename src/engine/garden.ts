@@ -160,6 +160,10 @@ const MAX_FALLING = 140;
 const MAX_DEW = 6;
 const MAX_FIREFLIES = 56;
 const MAX_DRAGONFLIES = 5;
+const MAX_SCRAMBLE_TRAIL = 14;
+const MAX_SCRAMBLE_WAVES = 3;
+const TRAIL_LIFE_SEC = 0.55;
+const WAVE_LIFE_SEC = 0.85;
 
 function createPlant(): Plant {
   return {
@@ -317,6 +321,49 @@ export class GardenLayer {
   private pollenCloudTimer = 55;
   private pollenCloudActive = false;
   private pollenCloudX = 0;
+
+  // Pre-allocated cursor scramble trail, click wave rings & ink-sorted glyph ramp
+  private inkRamp: Uint16Array = new Uint16Array([
+    G_DOT,
+    G_COLON,
+    G_MINUS,
+    G_TILDE,
+    G_PLUS,
+    G_STAR,
+    G_X,
+    G_HASH,
+    G_AT,
+  ]);
+  private trailX = new Float32Array(MAX_SCRAMBLE_TRAIL);
+  private trailY = new Float32Array(MAX_SCRAMBLE_TRAIL);
+  private trailAge = new Float32Array(MAX_SCRAMBLE_TRAIL).fill(99);
+  private trailHead = 0;
+  private lastTrailX = -9999;
+  private lastTrailY = -9999;
+
+  private waveX = new Float32Array(MAX_SCRAMBLE_WAVES);
+  private waveY = new Float32Array(MAX_SCRAMBLE_WAVES);
+  private waveAge = new Float32Array(MAX_SCRAMBLE_WAVES).fill(99);
+  private waveHead = 0;
+
+  setInkRamp(ramp: readonly number[]): void {
+    if (!ramp || ramp.length === 0) return;
+    const valid = ramp.filter((g) => g > 0);
+    if (valid.length >= 3) {
+      this.inkRamp = Uint16Array.from(valid);
+    }
+  }
+
+  recordScramblePointer(x: number, y: number): void {
+    if (Math.hypot(x - this.lastTrailX, y - this.lastTrailY) < 14) return;
+    this.lastTrailX = x;
+    this.lastTrailY = y;
+    const i = this.trailHead;
+    this.trailHead = (this.trailHead + 1) % MAX_SCRAMBLE_TRAIL;
+    this.trailX[i] = x;
+    this.trailY[i] = y;
+    this.trailAge[i] = 0;
+  }
 
   constructor(seed: number) {
     this.seed = seed;
@@ -759,6 +806,12 @@ export class GardenLayer {
   }
 
   triggerPulse(x: number, y: number): void {
+    const wIdx = this.waveHead;
+    this.waveHead = (this.waveHead + 1) % MAX_SCRAMBLE_WAVES;
+    this.waveX[wIdx] = x;
+    this.waveY[wIdx] = y;
+    this.waveAge[wIdx] = 0;
+
     const rSq = 220 * 220;
     for (let i = 0; i < this.plantCount; i++) {
       const p = this.plants[i];
@@ -879,6 +932,18 @@ export class GardenLayer {
       this.gustBoost *= Math.exp(-dtSec * 1.5);
     } else {
       this.gustBoost = 0;
+    }
+
+    // Advance cursor scramble trail & expanding click ring waves
+    for (let i = 0; i < MAX_SCRAMBLE_TRAIL; i++) {
+      if (this.trailAge[i] < TRAIL_LIFE_SEC) {
+        this.trailAge[i] += dtSec;
+      }
+    }
+    for (let i = 0; i < MAX_SCRAMBLE_WAVES; i++) {
+      if (this.waveAge[i] < WAVE_LIFE_SEC) {
+        this.waveAge[i] += dtSec;
+      }
     }
 
     // Gust front scheduler (every 6..14s, 2s travel across screen)
@@ -1487,13 +1552,22 @@ export class GardenLayer {
     // Shortens smoothly toward bottom edge when scrolled down past Hero
     const baseMossFrac = 0.62 + this.scrollT * 0.29;
     const mossStartRow = Math.floor(this.rows * baseMossFrac);
+    const shimmerTick = reducedMotion ? 0 : Math.floor(t * 4);
+    const rampLen = this.inkRamp.length;
     for (let r = mossStartRow; r < this.rows; r++) {
       const rowOff = r * this.cols;
       for (let c = 0; c < this.cols; c++) {
         const idx = rowOff + c;
-        const g = this.mossGlyphs[idx];
+        let g = this.mossGlyphs[idx];
         if (g !== 0) {
-          grid.setCell(c, r, g, this.mossBuckets[idx], this.mossAlphas[idx], 4);
+          const h = (Math.imul(c, 374761393) + Math.imul(r, 668265263)) >>> 0;
+          // Depth-of-field subtle alpha variance
+          const dofMod = (h & 3) === 0 ? 0.72 : (h & 7) === 1 ? 0.86 : 1.0;
+          // Gentle async background flicker (~4Hz across small subset)
+          if (!reducedMotion && rampLen >= 3 && (h & 31) === (shimmerTick & 31)) {
+            g = this.inkRamp[(h + shimmerTick) % Math.min(4, rampLen)];
+          }
+          grid.setCell(c, r, g, this.mossBuckets[idx], this.mossAlphas[idx] * dofMod, 4);
         }
       }
     }
@@ -1535,7 +1609,16 @@ export class GardenLayer {
         const idx = rowOff + srcC;
         const g = this.backCache.glyphs[idx];
         if (g === 0) continue;
-        grid.setCell(c, r, g, this.backCache.buckets[idx], this.backCache.alphas[idx] + this.gustGlowBoost(c), 8);
+        const bh = (Math.imul(c, 2246822519) + Math.imul(r, 3266489917)) >>> 0;
+        const dof = (bh & 7) === 0 ? 0.76 : 1.0;
+        grid.setCell(
+          c,
+          r,
+          g,
+          this.backCache.buckets[idx],
+          this.backCache.alphas[idx] * dof + this.gustGlowBoost(c),
+          8
+        );
       }
     }
 
@@ -1615,6 +1698,88 @@ export class GardenLayer {
       grid.setCell(col, row, G_PLUS, BUCKET.WING_0, 0.85 * ambientVis, 25);
       grid.setCell(col - 1, row, wingG, BUCKET.TRAIL_TEAL, 0.7 * ambientVis, 24);
       grid.setCell(col + 1, row, wingG, BUCKET.TRAIL_TEAL, 0.7 * ambientVis, 24);
+    }
+
+    // 7. Localized cursor scramble trail & expanding click ring wave over botanical cells
+    this.applyScrambleEffects(grid, t);
+  }
+
+  private applyScrambleEffects(grid: CellGrid, timeSec: number): void {
+    const rampLen = this.inkRamp.length;
+    if (rampLen < 3) return;
+    const scrambleFrame = Math.floor(timeSec * 16);
+    const trailRadiusPx = Math.max(36, Math.min(72, this.viewportH * 0.065));
+    const trailRadiusSq = trailRadiusPx * trailRadiusPx;
+
+    // Cursor trail patch scramble
+    for (let i = 0; i < MAX_SCRAMBLE_TRAIL; i++) {
+      const age = this.trailAge[i];
+      if (age >= TRAIL_LIFE_SEC) continue;
+      const strength = (1 - age / TRAIL_LIFE_SEC);
+      const cx = this.trailX[i];
+      const cy = this.trailY[i];
+      const cMin = Math.max(0, Math.floor((cx - trailRadiusPx) / this.cellW));
+      const cMax = Math.min(this.cols - 1, Math.ceil((cx + trailRadiusPx) / this.cellW));
+      const rMin = Math.max(0, Math.floor((cy - trailRadiusPx) / this.cellH));
+      const rMax = Math.min(this.rows - 1, Math.ceil((cy + trailRadiusPx) / this.cellH));
+
+      for (let r = rMin; r <= rMax; r++) {
+        const py = (r + 0.5) * this.cellH;
+        const dy = py - cy;
+        const rowOff = r * this.cols;
+        for (let c = cMin; c <= cMax; c++) {
+          const idx = rowOff + c;
+          const prio = grid.nextPriority[idx];
+          if (prio === 0 || prio > 20 || grid.avoidMask[idx] === 1) continue;
+          const px = (c + 0.5) * this.cellW;
+          const dx = px - cx;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > trailRadiusSq) continue;
+          const falloff = strength * (1 - dSq / trailRadiusSq);
+          const h = (Math.imul(c, 374761393) + Math.imul(r, 668265263) + Math.imul(scrambleFrame, 1442695041)) >>> 0;
+          if ((h & 255) / 255 < falloff * 0.85) {
+            const sg = this.inkRamp[1 + (h % (rampLen - 1))];
+            grid.setCell(c, r, sg, BUCKET.LEAF_B, Math.min(1, 0.55 + falloff * 0.45), prio);
+          }
+        }
+      }
+    }
+
+    // Expanding click wave ring scramble
+    const bandHalf = 26;
+    for (let i = 0; i < MAX_SCRAMBLE_WAVES; i++) {
+      const age = this.waveAge[i];
+      if (age >= WAVE_LIFE_SEC) continue;
+      const lifeRatio = 1 - age / WAVE_LIFE_SEC;
+      const ringR = 24 + age * 280;
+      const outerR = ringR + bandHalf;
+      const innerR = Math.max(0, ringR - bandHalf);
+      const cx = this.waveX[i];
+      const cy = this.waveY[i];
+      const cMin = Math.max(0, Math.floor((cx - outerR) / this.cellW));
+      const cMax = Math.min(this.cols - 1, Math.ceil((cx + outerR) / this.cellW));
+      const rMin = Math.max(0, Math.floor((cy - outerR) / this.cellH));
+      const rMax = Math.min(this.rows - 1, Math.ceil((cy + outerR) / this.cellH));
+
+      for (let r = rMin; r <= rMax; r++) {
+        const py = (r + 0.5) * this.cellH;
+        const dy = py - cy;
+        const rowOff = r * this.cols;
+        for (let c = cMin; c <= cMax; c++) {
+          const idx = rowOff + c;
+          const prio = grid.nextPriority[idx];
+          if (prio === 0 || prio > 20 || grid.avoidMask[idx] === 1) continue;
+          const px = (c + 0.5) * this.cellW;
+          const d = Math.hypot(px - cx, dy);
+          if (d < innerR || d > outerR) continue;
+          const ringWeight = (1 - Math.abs(d - ringR) / bandHalf) * lifeRatio;
+          const h = (Math.imul(c, 668265263) + Math.imul(r, 374761393) + Math.imul(scrambleFrame, 3266489917)) >>> 0;
+          if ((h & 255) / 255 < ringWeight * 0.9) {
+            const sg = this.inkRamp[1 + (h % (rampLen - 1))];
+            grid.setCell(c, r, sg, BUCKET.BLOOM_HI, Math.min(1, 0.6 + ringWeight * 0.4), prio);
+          }
+        }
+      }
     }
   }
 

@@ -116,10 +116,20 @@ export function EcosystemCanvas() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-    />
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 56% 32% at 78% 100%, rgba(79, 127, 99, 0.11) 0%, rgba(79, 127, 99, 0.035) 52%, transparent 80%)",
+        }}
+      />
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      />
+    </>
   );
 }

@@ -199,7 +199,8 @@ export function createEcosystem(
     if (destroyed || !ctx) return;
     const monoFont = resolveMonoFontFamily();
     const aspectRatio = measureMonoAspectRatio(monoFont);
-    buildInkSortedRamp([".", ":", "-", "=", "+", "*", "#", "%", "@"], monoFont);
+    const inkRamp = buildInkSortedRamp([".", ":", "-", "=", "+", "*", "#", "%", "@"], monoFont);
+    garden.setInkRamp(inkRamp);
     const metrics = computeGridMetrics(
       window.innerWidth,
       window.innerHeight,
@@ -371,6 +372,9 @@ export function createEcosystem(
     prevPointerX = pointerX;
     prevPointerY = pointerY;
     prevPointerTs = now;
+    if (!reducedMotion) {
+      garden.recordScramblePointer(pointerX, pointerY);
+    }
   };
 
   const onPointerDown = (e: PointerEvent) => {
