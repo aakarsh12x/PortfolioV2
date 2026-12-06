@@ -1552,7 +1552,7 @@ export class GardenLayer {
     // Shortens smoothly toward bottom edge when scrolled down past Hero
     const baseMossFrac = 0.62 + this.scrollT * 0.29;
     const mossStartRow = Math.floor(this.rows * baseMossFrac);
-    const shimmerTick = reducedMotion ? 0 : Math.floor(t * 4);
+    const shimmerTick = reducedMotion ? 0 : Math.floor(t * 5);
     const rampLen = this.inkRamp.length;
     for (let r = mossStartRow; r < this.rows; r++) {
       const rowOff = r * this.cols;
@@ -1561,13 +1561,15 @@ export class GardenLayer {
         let g = this.mossGlyphs[idx];
         if (g !== 0) {
           const h = (Math.imul(c, 374761393) + Math.imul(r, 668265263)) >>> 0;
-          // Depth-of-field subtle alpha variance
-          const dofMod = (h & 3) === 0 ? 0.72 : (h & 7) === 1 ? 0.86 : 1.0;
-          // Gentle async background flicker (~4Hz across small subset)
-          if (!reducedMotion && rampLen >= 3 && (h & 31) === (shimmerTick & 31)) {
-            g = this.inkRamp[(h + shimmerTick) % Math.min(4, rampLen)];
+          // Depth-of-field alpha contrast between distant and crisp moss cells
+          const dofMod = (h & 3) === 0 ? 0.48 : (h & 7) === 1 ? 0.78 : 1.0;
+          let bucket = this.mossBuckets[idx];
+          // Quantized async background flicker (~5Hz across ~12% subset)
+          if (!reducedMotion && rampLen >= 3 && (h & 7) === (shimmerTick & 7)) {
+            g = this.inkRamp[(h + shimmerTick) % Math.min(5, rampLen)];
+            if ((h & 16) !== 0) bucket = BUCKET.LEAF_MID;
           }
-          grid.setCell(c, r, g, this.mossBuckets[idx], this.mossAlphas[idx] * dofMod, 4);
+          grid.setCell(c, r, g, bucket, this.mossAlphas[idx] * dofMod, 4);
         }
       }
     }
@@ -1729,29 +1731,36 @@ export class GardenLayer {
         const rowOff = r * this.cols;
         for (let c = cMin; c <= cMax; c++) {
           const idx = rowOff + c;
+          if (grid.avoidMask[idx] === 1) continue;
           const prio = grid.nextPriority[idx];
-          if (prio === 0 || prio > 20 || grid.avoidMask[idx] === 1) continue;
+          if (prio > 20) continue;
           const px = (c + 0.5) * this.cellW;
           const dx = px - cx;
           const dSq = dx * dx + dy * dy;
           if (dSq > trailRadiusSq) continue;
           const falloff = strength * (1 - dSq / trailRadiusSq);
           const h = (Math.imul(c, 374761393) + Math.imul(r, 668265263) + Math.imul(scrambleFrame, 1442695041)) >>> 0;
-          if ((h & 255) / 255 < falloff * 0.85) {
-            const sg = this.inkRamp[1 + (h % (rampLen - 1))];
-            grid.setCell(c, r, sg, BUCKET.LEAF_B, Math.min(1, 0.55 + falloff * 0.45), prio);
+          const chance = prio > 0 ? falloff * 0.85 : falloff * 0.22;
+          if ((h & 255) / 255 < chance) {
+            const sg =
+              prio > 0
+                ? this.inkRamp[1 + (h % (rampLen - 1))]
+                : this.inkRamp[h % Math.min(4, rampLen)];
+            const sBucket = prio > 0 ? BUCKET.LEAF_B : BUCKET.TRAIL_TEAL;
+            const sAlpha = prio > 0 ? Math.min(1, 0.55 + falloff * 0.45) : Math.min(0.45, falloff * 0.52);
+            grid.setCell(c, r, sg, sBucket, sAlpha, Math.max(1, prio));
           }
         }
       }
     }
 
     // Expanding click wave ring scramble
-    const bandHalf = 26;
+    const bandHalf = 28;
     for (let i = 0; i < MAX_SCRAMBLE_WAVES; i++) {
       const age = this.waveAge[i];
       if (age >= WAVE_LIFE_SEC) continue;
       const lifeRatio = 1 - age / WAVE_LIFE_SEC;
-      const ringR = 24 + age * 280;
+      const ringR = 24 + age * 300;
       const outerR = ringR + bandHalf;
       const innerR = Math.max(0, ringR - bandHalf);
       const cx = this.waveX[i];
@@ -1767,16 +1776,23 @@ export class GardenLayer {
         const rowOff = r * this.cols;
         for (let c = cMin; c <= cMax; c++) {
           const idx = rowOff + c;
+          if (grid.avoidMask[idx] === 1) continue;
           const prio = grid.nextPriority[idx];
-          if (prio === 0 || prio > 20 || grid.avoidMask[idx] === 1) continue;
+          if (prio > 20) continue;
           const px = (c + 0.5) * this.cellW;
           const d = Math.hypot(px - cx, dy);
           if (d < innerR || d > outerR) continue;
           const ringWeight = (1 - Math.abs(d - ringR) / bandHalf) * lifeRatio;
           const h = (Math.imul(c, 668265263) + Math.imul(r, 374761393) + Math.imul(scrambleFrame, 3266489917)) >>> 0;
-          if ((h & 255) / 255 < ringWeight * 0.9) {
-            const sg = this.inkRamp[1 + (h % (rampLen - 1))];
-            grid.setCell(c, r, sg, BUCKET.BLOOM_HI, Math.min(1, 0.6 + ringWeight * 0.4), prio);
+          const chance = prio > 0 ? ringWeight * 0.9 : ringWeight * 0.28;
+          if ((h & 255) / 255 < chance) {
+            const sg =
+              prio > 0
+                ? this.inkRamp[1 + (h % (rampLen - 1))]
+                : this.inkRamp[h % Math.min(5, rampLen)];
+            const sBucket = prio > 0 ? BUCKET.BLOOM_HI : BUCKET.LEAF_B;
+            const sAlpha = prio > 0 ? Math.min(1, 0.6 + ringWeight * 0.4) : Math.min(0.48, ringWeight * 0.55);
+            grid.setCell(c, r, sg, sBucket, sAlpha, Math.max(1, prio));
           }
         }
       }
