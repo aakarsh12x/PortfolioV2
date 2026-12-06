@@ -24,7 +24,6 @@ const SOURCES: SourceThumb[] = [
   { id: "project-1", file: "public/yuno.png", mode: "floyd-steinberg" },
   { id: "project-2", file: "public/trace.png", mode: "bayer" },
   { id: "project-3", file: "public/money-map.png", mode: "floyd-steinberg" },
-  { id: "project-4", file: "public/fastq.png", mode: "bayer" },
 ];
 
 function clamp01(v: number): number {

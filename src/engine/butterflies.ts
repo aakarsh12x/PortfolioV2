@@ -291,22 +291,22 @@ export class ButterflyLayer {
       if (layer === 0) {
         b.baseAlpha = 0.56;
         b.parallaxFactor = 0.1;
-        b.speed = reducedMotion ? 16 : 38 + this.rng() * 14;
+        b.speed = reducedMotion ? 12 : 20 + this.rng() * 8;
       } else if (layer === 1) {
         b.baseAlpha = 0.82;
         b.parallaxFactor = 0.25;
-        b.speed = reducedMotion ? 20 : 54 + this.rng() * 18;
+        b.speed = reducedMotion ? 15 : 28 + this.rng() * 10;
       } else {
         b.baseAlpha = 1.0;
         b.parallaxFactor = 0.4;
-        b.speed = reducedMotion ? 24 : 70 + this.rng() * 20;
+        b.speed = reducedMotion ? 18 : 36 + this.rng() * 12;
       }
 
       b.flapHz = reducedMotion
         ? 2.0
         : b.species === 0
-          ? 6 + this.rng() * 3.2
-          : 10 + this.rng() * 4.0;
+          ? 4.5 + this.rng() * 2.5
+          : 6.5 + this.rng() * 3.0;
       b.bobAmp = b.species === 0 ? 5.5 : 2.8;
       b.flapPhase = this.rng() * Math.PI * 2;
       b.wingTintOffset = i % 3;
@@ -407,8 +407,8 @@ export class ButterflyLayer {
         b.species = i % 2 === 0 ? 0 : 1;
         b.baseAlpha = b.layer === 0 ? 0.65 : b.layer === 1 ? 0.88 : 1.0;
         b.parallaxFactor = 0.1 + b.layer * 0.15;
-        b.speed = 70 + this.rng() * 35;
-        b.flapHz = 9 + this.rng() * 4.5;
+        b.speed = 42 + this.rng() * 16;
+        b.flapHz = 6.5 + this.rng() * 3.0;
         b.bobAmp = b.species === 0 ? 5.5 : 2.8;
         b.flapPhase = this.rng() * Math.PI * 2;
         b.x = w * (0.12 + this.rng() * 0.78);
@@ -419,9 +419,9 @@ export class ButterflyLayer {
       b.orbitTimer = 0;
       b.perchTimer = 0;
       b.perchPlantIdx = -1;
-      const spreadX = (b.x - w * 0.45) * 0.5 + (this.rng() - 0.5) * 180;
+      const spreadX = (b.x - w * 0.45) * 0.35 + (this.rng() - 0.5) * 90;
       b.fleeVx = spreadX;
-      b.fleeVy = -(250 + this.rng() * 190);
+      b.fleeVy = -(130 + this.rng() * 75);
       b.heading = Math.atan2(b.fleeVy, b.fleeVx);
     }
   }
@@ -527,7 +527,7 @@ export class ButterflyLayer {
         if (distSq > 1 && distSq <= 180 * 180) {
           const dist = Math.sqrt(distSq);
           const falloff = 1 - dist / 180;
-          const impulse = 240 * falloff;
+          const impulse = 110 * falloff;
           b.fleeVx += (dx / dist) * impulse;
           b.fleeVy += (dy / dist) * impulse;
           b.orbitTimer = -2.0;
@@ -681,12 +681,19 @@ export class ButterflyLayer {
       else if (delta < -maxTurn) delta = -maxTurn;
       b.heading += delta;
 
-      const fleeDecay = Math.exp(-dtSec * (this.scrolledAway ? 0.65 : 3.5));
+      const fleeDecay = Math.exp(-dtSec * (this.scrolledAway ? 0.15 : 3.5));
       b.fleeVx *= fleeDecay;
       b.fleeVy *= fleeDecay;
 
       b.vx = Math.cos(b.heading) * b.speed + b.fleeVx;
       b.vy = Math.sin(b.heading) * b.speed + b.fleeVy;
+      const speedMag = Math.hypot(b.vx, b.vy);
+      const peakCap = this.scrolledAway ? 220 : 105;
+      if (speedMag > peakCap) {
+        const s = peakCap / speedMag;
+        b.vx *= s;
+        b.vy *= s;
+      }
       b.x += b.vx * dtSec;
       b.y += b.vy * dtSec;
 

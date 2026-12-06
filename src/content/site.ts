@@ -33,7 +33,7 @@ export const SITE_INFO = {
     ] as const,
     primaryCta: "[ Experience -> ]",
     githubCta: "[ GitHub ]",
-    githubUrl: "{{GITHUB_URL}}",
+    githubUrl: "https://github.com/aakarsh12x",
     contactCta: "[ Contact ]",
     roleTitle: "FULL-STACK & AI SYSTEMS ENGINEER",
     availability: "IIIT BHOPAL '27",
@@ -45,9 +45,9 @@ export const SITE_INFO = {
       location: "Bengaluru · On-site",
       period: "Sep 2026 – Present",
       bullets: [
+        "Shipped a Pi-based AI employee agent adopted across the entire organization.",
         "Built core React features for Merlin AI, scaling architecture from 0 to 2M+ active users across 15+ features.",
         "Engineered AI context layer and agentic tooling for autonomous multi-step execution (+23% engagement).",
-        "Designed context-aware REST APIs serving 3,000 req/s peak while reducing latency by 20%.",
       ],
     },
     {
@@ -136,7 +136,7 @@ export const SITE_INFO = {
   contact: {
     email: "singhaakarsh28@gmail.com",
     socials: [
-      { label: "[ GitHub ]", href: "{{GITHUB_URL}}", key: "github" },
+      { label: "[ GitHub ]", href: "https://github.com/aakarsh12x", key: "github" },
       {
         label: "[ LinkedIn ]",
         href: "https://www.linkedin.com/in/aakarsh-singh-b27a5228b",

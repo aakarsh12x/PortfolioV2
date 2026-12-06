@@ -260,10 +260,10 @@ export function Work() {
 
                     <span
                       data-ascii-avoid="true"
-                      className="col-span-8 min-w-0 md:col-span-5"
+                      className="col-span-8 min-w-0 md:col-span-6"
                     >
                       <span
-                        className="row-title block truncate transition-colors group-hover:text-[var(--bloom)] group-focus-visible:text-[var(--bloom)]"
+                        className="row-title block transition-colors group-hover:text-[var(--bloom)] group-focus-visible:text-[var(--bloom)]"
                         style={{
                           color: isHighlighted ? "var(--bloom)" : "var(--text)",
                         }}
@@ -271,7 +271,7 @@ export function Work() {
                         {project.title}
                       </span>
                       <span
-                        className="mono-body block truncate"
+                        className="mono-body mt-[calc(0.5*var(--cell-h))] block"
                         style={{ color: "var(--text-dim)" }}
                       >
                         {project.description}
@@ -295,7 +295,7 @@ export function Work() {
 
                     <span
                       data-ascii-avoid="true"
-                      className="mono-micro hidden truncate md:col-span-2 md:block md:text-right"
+                      className="mono-micro hidden md:col-span-1 md:block md:text-right"
                       style={{ color: "var(--text-dim)" }}
                     >
                       {project.year}
@@ -325,20 +325,28 @@ export function Work() {
                       {project.stack.join(" · ")}
                     </span>
                     <span className="flex items-center gap-[calc(2*var(--cell-w))] normal-case tracking-[0.06em]">
-                      <a
-                        href={project.liveUrl}
-                        aria-label={`Live deployment for ${project.title} (${project.placeholderKey})`}
-                        className="text-[var(--text)] underline-offset-[4px] transition-colors hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)]"
-                      >
-                        [ live ]
-                      </a>
-                      <a
-                        href={project.repoUrl}
-                        aria-label={`Source repository for ${project.title} (${project.placeholderKey})`}
-                        className="text-[var(--text-dim)] underline-offset-[4px] transition-colors hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)]"
-                      >
-                        [ repo ]
-                      </a>
+                      {project.liveUrl && !project.liveUrl.startsWith("{{") && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Live deployment for ${project.title}`}
+                          className="text-[var(--text)] underline-offset-[4px] transition-colors hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)]"
+                        >
+                          [ live ]
+                        </a>
+                      )}
+                      {project.repoUrl && !project.repoUrl.startsWith("{{") && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Source repository for ${project.title}`}
+                          className="text-[var(--text-dim)] underline-offset-[4px] transition-colors hover:text-[var(--bloom)] hover:underline hover:decoration-[var(--bloom)] focus-visible:text-[var(--bloom)]"
+                        >
+                          [ repo ]
+                        </a>
+                      )}
                     </span>
                   </div>
                 </div>
