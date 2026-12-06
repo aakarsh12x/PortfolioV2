@@ -11,9 +11,30 @@ export interface ProjectEntry {
   liveUrl: string;
   repoUrl: string;
   thumb: readonly string[];
-  imageSrc: string;
+  imageSrc?: string;
   ditherMode: "Floyd-Steinberg" | "Bayer 4x4";
 }
+
+const MEERKAT_THUMB: readonly string[] = [
+  "  +--------------------------------------------------+  ",
+  "  | MEERKAT // 4-STAGE VECTOR + WAVE MATCH ENGINE    |  ",
+  "  +--------------------------------------------------+  ",
+  "  |                                                  |  ",
+  "  |  [halfvec HNSW] ---> [PostGIS ST_DWithin]        |  ",
+  "  |         |                                        |  ",
+  "  |         v                                        |  ",
+  "  |  [IDF Harmonic] ---> [Exposure / Recency]        |  ",
+  "  |         |                                        |  ",
+  "  |         v                                        |  ",
+  "  |  [MMR Re-rank]  ---> [Wave: Kalman 37-Dim]       |  ",
+  "  |         |                                        |  ",
+  "  |         v                                        |  ",
+  "  |  u0 *--------* v2    Gale-Shapley Deferred       |  ",
+  "  |  u1 *--------* v0    Acceptance Market Clearing  |  ",
+  "  |  u2 *--------* v1                                |  ",
+  "  |                                                  |  ",
+  "  +--------------------------------------------------+  ",
+];
 
 export const PROJECTS: readonly ProjectEntry[] = [
   {
@@ -47,18 +68,17 @@ export const PROJECTS: readonly ProjectEntry[] = [
     ditherMode: "Floyd-Steinberg",
   },
   {
-    id: "project-3",
-    placeholderKey: "money-map",
-    title: "Money Map",
+    id: "project-4",
+    placeholderKey: "meerkat",
+    title: "Meerkat",
     description:
-      "AI personal finance tracker with Gemini expense classification across 1,000+ transactions and 40% faster Next.js prefetching.",
-    role: "Creator & Full-Stack",
-    year: "2025",
-    stack: ["Next.js", "Node.js", "PostgreSQL", "Gemini API", "Tailwind CSS"],
-    liveUrl: "https://money-map-fnl.vercel.app",
-    repoUrl: "https://github.com/aakarsh12x/MoneyMapFnl",
-    thumb: DITHER_THUMBS["project-3"],
-    imageSrc: "/money-map.png",
-    ditherMode: "Floyd-Steinberg",
+      "TypeScript vector & geospatial matchmaking engine: 4-stage pgvector/PostGIS pipeline, Kalman persona state, MMR diversity, and Gale-Shapley allocation.",
+    role: "Creator & Systems",
+    year: "2026",
+    stack: ["TypeScript", "PostgreSQL", "pgvector", "PostGIS", "pg_trgm"],
+    liveUrl: "",
+    repoUrl: "https://github.com/aakarsh12x/meerkat",
+    thumb: MEERKAT_THUMB,
+    ditherMode: "Bayer 4x4",
   },
 ] as const;

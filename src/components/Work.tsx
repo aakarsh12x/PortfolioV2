@@ -61,19 +61,21 @@ function PreviewThumb({
         </pre>
 
         {/* True-color radial wipe (400ms) on hover/focus */}
-        <Image
-          src={project.imageSrc}
-          alt=""
-          width={240}
-          height={160}
-          unoptimized
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-[clip-path] duration-400 ease-out"
-          style={{
-            clipPath: wipeColor
-              ? "circle(100% at 50% 50%)"
-              : "circle(0% at 50% 50%)",
-          }}
-        />
+        {project.imageSrc && (
+          <Image
+            src={project.imageSrc}
+            alt=""
+            width={240}
+            height={160}
+            unoptimized
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-[clip-path] duration-400 ease-out"
+            style={{
+              clipPath: wipeColor
+                ? "circle(100% at 50% 50%)"
+                : "circle(0% at 50% 50%)",
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -366,14 +368,23 @@ export function Work() {
                         backgroundColor: "rgba(0, 0, 0, 0.96)",
                       }}
                     >
-                      <Image
-                        src={project.imageSrc}
-                        alt={`Preview for ${project.title}`}
-                        width={360}
-                        height={220}
-                        unoptimized
-                        className="h-auto w-full object-cover"
-                      />
+                      {project.imageSrc ? (
+                        <Image
+                          src={project.imageSrc}
+                          alt={`Preview for ${project.title}`}
+                          width={360}
+                          height={220}
+                          unoptimized
+                          className="h-auto w-full object-cover"
+                        />
+                      ) : (
+                        <pre
+                          aria-label={`ASCII architecture diagram for ${project.title}`}
+                          className="font-mono-ui overflow-x-auto p-[calc(1*var(--cell-h))_calc(2*var(--cell-w))] text-[11px] leading-[1.2] text-[var(--stem)]"
+                        >
+                          {project.thumb.join("\n")}
+                        </pre>
+                      )}
                     </div>
                   </div>
                 )}
