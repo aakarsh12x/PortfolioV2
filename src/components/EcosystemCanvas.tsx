@@ -122,8 +122,10 @@ export function EcosystemCanvas() {
         className="pointer-events-none fixed inset-0 z-0"
         style={{
           background: [
-            "radial-gradient(ellipse 40% 20% at 78% 92%, rgba(233, 168, 182, 0.08) 0%, transparent 75%)",
-            "radial-gradient(ellipse 68% 42% at 76% 100%, rgba(79, 127, 99, 0.24) 0%, rgba(47, 82, 62, 0.10) 48%, transparent 78%)",
+            "linear-gradient(180deg, oklch(0.13 0.022 250 / 0.58) 0%, oklch(0.07 0.012 250 / 0.22) 22%, transparent 46%)",
+            "radial-gradient(ellipse 40% 20% at 78% 92%, oklch(0.76 0.075 10 / 0.08) 0%, transparent 75%)",
+            "radial-gradient(ellipse 68% 42% at 76% 100%, oklch(0.55 0.065 155 / 0.24) 0%, oklch(0.38 0.05 155 / 0.10) 48%, transparent 78%)",
+            "linear-gradient(0deg, oklch(0.12 0.018 155 / 0.55) 0%, transparent 30%)",
           ].join(", "),
         }}
       />
