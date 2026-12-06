@@ -1,8 +1,9 @@
 import { SITE_INFO } from "@/content/site";
-import { ContribCanvas } from "./ContribCanvas";
 import { SectionHeader } from "./SectionHeader";
 
 export function AboutSection() {
+  const { education } = SITE_INFO.about;
+
   return (
     <section
       id="about"
@@ -16,7 +17,7 @@ export function AboutSection() {
       <SectionHeader
         index="03"
         label="ABOUT"
-        countLabel="background"
+        countLabel="education & bio"
         headingId="about-heading"
         title={
           <>
@@ -35,9 +36,61 @@ export function AboutSection() {
           } as React.CSSProperties
         }
       >
-        {/* Left cols 1-5 sticky: 52x7 Contribution Garden */}
-        <div className="lg:sticky lg:top-[calc(12*var(--cell-h))] lg:col-span-5 lg:self-start">
-          <ContribCanvas />
+        {/* Left cols 1-5 sticky: Education */}
+        <div
+          className="flex flex-col lg:sticky lg:top-[calc(12*var(--cell-h))] lg:col-span-5 lg:self-start"
+          style={{ gap: "calc(2 * var(--cell-h))" }}
+        >
+          <div data-ascii-avoid="true">
+            <div
+              className="hairline-dashed mb-[calc(2*var(--cell-h))]"
+              aria-hidden="true"
+            />
+            <div
+              className="mono-micro flex items-center justify-between gap-[calc(2*var(--cell-w))]"
+              style={{ color: "var(--text-dim)" }}
+            >
+              <span>EDUCATION</span>
+              <span>{education.period}</span>
+            </div>
+
+            <h3 className="row-title mt-[calc(2*var(--cell-h))] text-[var(--text)]">
+              {education.institution}
+            </h3>
+
+            <p className="display-lead mt-[calc(1*var(--cell-h))] text-[var(--text)]">
+              <em>{education.degree}</em>
+            </p>
+          </div>
+
+          <div data-ascii-avoid="true">
+            <div
+              className="hairline-dashed mb-[calc(2*var(--cell-h))]"
+              aria-hidden="true"
+            />
+            <h4
+              className="mono-micro mb-[calc(1.5*var(--cell-h))]"
+              style={{ color: "var(--text-dim)" }}
+            >
+              RELEVANT COURSEWORK
+            </h4>
+            <ul className="space-y-[calc(0.5*var(--cell-h))]">
+              {education.coursework.map((course) => (
+                <li
+                  key={course}
+                  className="mono-body flex items-baseline gap-[calc(2*var(--cell-w))]"
+                  style={{ color: "var(--text-dim)" }}
+                >
+                  <span aria-hidden="true">-</span>
+                  <span className="text-[var(--text)]">{course}</span>
+                </li>
+              ))}
+            </ul>
+            <div
+              className="hairline-dashed mt-[calc(2*var(--cell-h))]"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         {/* Right cols 7-12: Bio, Stack dotted leaders, Experience, Achievements */}

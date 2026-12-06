@@ -92,8 +92,20 @@ export const SITE_INFO = {
     },
   ] satisfies readonly ExperienceEntry[],
   about: {
+    education: {
+      institution: "Indian Institute of Information Technology, Bhopal",
+      shortName: "IIIT Bhopal",
+      degree: "B.Tech in Information Technology",
+      period: "2023 – 2027",
+      coursework: [
+        "Data Structures & Algorithms",
+        "Operating Systems",
+        "Database Management",
+        "Computer Networks",
+      ] as const,
+    },
     bioParagraphs: [
-      "B.Tech in Information Technology at IIIT Bhopal (2023–2027). Focused on distributed backends, real-time messaging, and agentic AI systems in production.",
+      "Engineering student focused on distributed backends, real-time messaging, and agentic AI systems in production.",
       "Across internships and founding engineering roles, I have shipped consumer mobile/web products from zero and tuned systems handling millions of users.",
     ] as const,
     stackGroups: [
