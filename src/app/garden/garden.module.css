@@ -1,0 +1,248 @@
+.garden {
+  --pale: #fff6df;
+  --gold: #ffce83;
+  --dim: #bfcbed;
+  --edge: var(--margin);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--pale);
+  color-scheme: dark;
+  background: #080f29;
+}
+
+.meadow,
+.fireflies {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.fireflies { pointer-events: none; }
+
+.meadow {
+  cursor: crosshair;
+  background:
+    radial-gradient(ellipse 68% 48% at 85% 95%, #233c76 0%, transparent 88%),
+    linear-gradient(165deg, #060a20, #080f29 54%, #131641);
+}
+
+.nav,
+.intro {
+  pointer-events: none;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1rem, 4vh, 3rem) var(--edge) 0;
+  font-size: .95rem;
+  font-weight: 500;
+}
+
+.nav :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .65rem;
+  pointer-events: auto;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  height: 23px;
+  padding: 4px;
+  border-radius: 1rem;
+  background: #4c5883;
+  transition: background-color 150ms ease;
+}
+
+.switch::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: white;
+  border-radius: 50%;
+  transition: transform .18s var(--ease), background-color .15s ease;
+}
+
+.nav button[aria-checked=true] .switch {
+  background: var(--gold);
+}
+
+.nav button[aria-checked=true] .switch::after {
+  transform: translateX(17px);
+  background: #111833;
+}
+
+.intro {
+  align-self: center;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--edge));
+  margin: 2rem var(--edge) max(23vh, 6rem) var(--margin);
+}
+
+.intro h1 {
+  width: fit-content;
+  font-family: var(--display);
+  font-size: min(8.65vw, 9.5rem);
+  line-height: 1.03;
+  letter-spacing: -.018em;
+  font-weight: 400;
+  margin-left: -.027em;
+}
+
+.intro h1 span {
+  font-family: var(--mono);
+  font-size: .78em;
+  font-weight: 400;
+  letter-spacing: -.07em;
+  color: var(--gold);
+}
+
+.intro p {
+  color: var(--dim);
+  font-size: clamp(1rem, 1.32vw, 1.35rem);
+  max-width: min(41ch, 47vw);
+  margin: clamp(1.25rem, 2.2vw, 2rem) 0;
+  min-height: 4.5em;
+  text-wrap: balance;
+}
+
+.touch {
+  display: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  width: fit-content;
+  pointer-events: auto;
+  font-size: .94rem;
+  font-weight: 550;
+}
+
+.controls :is(button, label) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 1.12rem;
+  border: 1px solid #445783;
+  border-radius: 2rem;
+  color: var(--pale);
+  background: #111b3d;
+  transition: background-color .16s ease, transform .16s var(--ease);
+}
+
+.controls button > svg {
+  margin-right: .5em;
+}
+
+.controls button span {
+  white-space: pre;
+}
+
+.controls .plant {
+  color: #111832;
+  border-color: transparent;
+  background: var(--gold);
+}
+
+.controls button:disabled {
+  cursor: not-allowed;
+  color: #9aa7d0;
+  border-color: #2e3a60;
+}
+
+.controls label {
+  position: relative;
+  gap: .4rem;
+}
+
+.controls select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.controls button:focus-visible,
+.controls label:focus-within {
+  outline: 3px solid var(--pale);
+  outline-offset: 5px;
+}
+
+.controls label span {
+  color: var(--gold);
+  font: .875rem var(--mono);
+  min-width: 4ch;
+  text-align: center;
+}
+
+.status {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: .5em 1.5em;
+  font: .8125rem/1.5 var(--mono);
+  color: var(--dim);
+  min-height: 1.5em;
+  margin-top: 1.5rem;
+}
+
+.controls button:enabled:active { transform: scale(.97); }
+
+@media (hover: hover) and (pointer: fine) {
+  .nav :is(a, button):hover { color: var(--gold); }
+  .controls :is(button:enabled, label):hover { background: #283660; }
+  .controls .plant:enabled:hover { background: #ffdfa4; }
+}
+
+@media (pointer: coarse) {
+  .touch { display: initial; }
+  .mouse { display: none; }
+}
+
+@media (max-width: 890px) {
+  .intro { margin-inline: var(--edge); }
+  .intro h1 { font-size: 10vw; }
+  .intro p { max-width: min(40ch, 75vw); }
+  .controls { font-size: .875rem; gap: .45rem; }
+  .controls :is(button, label) { padding-inline: .875rem; min-height: 45px; }
+  .controls button span { display: none; }
+}
+
+@media (max-width: 570px) {
+  .nav { font-size: .875rem; }
+  .intro h1 { font-size: 13.75vw; }
+  .intro p { margin-block: 1.25rem; max-width: min(38ch, 90vw); min-height: 3em; }
+  .controls { gap: .35rem; font-size: .84rem; }
+  .controls :is(button, label) { padding-inline: .69rem; }
+  .controls label { gap: .25em; }
+  .controls label span { font-size: .8rem; }
+  .status { font-size: .75rem; margin-top: 1rem; }
+}
+
+@media (max-width: 375px) {
+  .controls :is(button, label) { padding-inline: .56rem; }
+  .controls button > svg { width: 15px; margin-right: .35em; }
+}
+
+@media (max-height: 560px) {
+  .nav { padding-top: .35rem; }
+  .intro { margin-block: 1rem 14vh; }
+  .intro h1 { font-size: min(10vw, 15vh); }
+  .intro p { margin-block: .8rem; min-height: 0; max-width: min(45ch, 75vw); }
+  .status { margin-top: .5rem; }
+}

@@ -1,0 +1,60 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover { opacity: 0.8; }
+}
+
+.toggle:active { opacity: 0.68; }
+
+.label {
+  min-width: 4.7em;
+  text-align: left;
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 20px;
+}
+
+.wave span {
+  width: 2px;
+  background: currentColor;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+}
+
+.toggle[aria-pressed="true"] .wave span {
+  animation: ripple 680ms steps(4) infinite alternate;
+}
+
+@keyframes ripple {
+  from { transform: scaleY(0.5); }
+  to { transform: scaleY(1.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle[aria-pressed="true"] .wave span { animation: none; }
+}

@@ -1,31 +1,21 @@
-"use client";
-
-import { Navbar } from "@/components/Navbar";
+import { TimeOfDay } from "@/components/TimeOfDay";
 import { Hero } from "@/components/Hero";
-import { Experience } from "@/components/Experience";
-import { Achievements } from "@/components/Achievements";
-import { Skills } from "@/components/Skills";
-import { Projects } from "@/components/Projects";
-import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { Work } from "@/components/Work";
+import { ExperienceSection } from "@/components/ExperienceSection";
+import { AboutSection } from "@/components/AboutSection";
+import { FooterContact } from "@/components/FooterContact";
 
 export default function Home() {
   return (
-    <SmoothScroll>
-      <main
-        className="min-h-screen antialiased lg:cursor-none overflow-x-hidden"
-        style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)" }}
-      >
-        <Navbar />
-        <Hero />
-        <Experience />
-        <Achievements />
-        <Skills />
-        <Projects />
-        <Contact />
-        <Footer />
+    <TimeOfDay>
+      <a className="skip" href="#experience">Skip to experience</a>
+      <Hero />
+      <main>
+        <ExperienceSection />
+        <Work />
+        <AboutSection />
       </main>
-    </SmoothScroll>
+      <FooterContact />
+    </TimeOfDay>
   );
 }

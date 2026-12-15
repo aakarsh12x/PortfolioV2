@@ -1,0 +1,34 @@
+.bird, .caps { position: absolute; overflow: visible; height: auto; }
+.bird { width: .62em; right: -.15em; bottom: 67%; transform-origin: 45% bottom; }
+.caps { width: .68em; left: calc(100% + .22em); bottom: 13%; }
+.breast, .large, .small { transform-box: fill-box; transform-origin: bottom center; }
+.tail { transform-origin: 19px 14px; }
+.eye { transform-origin: 8px 9px; }
+@media (prefers-reduced-motion: no-preference) {
+  .breast { animation: breathe 1.9s steps(4) infinite alternate; }
+  .eye { animation: blink 4.7s steps(1) infinite; }
+  .tail { animation: flick 2.8s steps(4) infinite; }
+  .bird { animation: hop 6.2s steps(18) infinite; }
+  .large { animation: sway 3.5s steps(7) infinite alternate; }
+  .small { animation: sway 2.6s steps(7) infinite alternate-reverse; }
+}
+@keyframes breathe { to { transform: scaleY(.92); } }
+@keyframes blink { 94% { transform: scaleY(.2); } 97% { transform: none; } }
+@keyframes flick {
+  65%, 83%, 100% { transform: none; }
+  74%, 92% { transform: rotate(-21deg); }
+}
+@keyframes hop {
+  0%, 37%, 79%, 100% { transform: none; }
+  40%, 76% { transform: translate(-.19em,-.22em); }
+  43%, 72% { transform: translateX(-.37em); }
+}
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .caps:hover g { animation: pop .62s var(--ease) infinite; }
+  .caps:hover .small { animation-delay: .1s; }
+}
+@keyframes pop {
+  25% { transform: scale(1.1,.7); }
+  64% { transform: scale(.85,1.24); }
+}

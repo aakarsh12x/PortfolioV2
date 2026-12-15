@@ -1,0 +1,215 @@
+.projects {
+  --cover: 51%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: clamp(27rem, 36vw, 35rem);
+  margin-block-start: clamp(32px, 4vw, 64px);
+  padding-inline-end: calc(var(--cover) + 6%);
+}
+
+.project {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-block-start: 1px solid var(--line);
+}
+
+.project:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: clamp(18px, 2vw, 32px);
+  padding-block: clamp(19px, 1.8vw, 30px);
+  cursor: pointer;
+  color: var(--ink);
+  font-size: clamp(2rem, 3.25vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.047em;
+  font-weight: 550;
+  scroll-margin-top: 20px;
+}
+
+.year {
+  margin-inline-start: auto;
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--cover);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #88cafa;
+}
+
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.details {
+  padding-block-end: clamp(18px, 1.7vw, 28px);
+}
+
+.details p {
+  max-width: 43ch;
+  font-size: clamp(1rem, 1.23vw, 1.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.details .tech {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: clamp(0.875rem, 1.05vw, 1rem);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0 clamp(16px, 2vw, 32px);
+  margin-block-start: 12px;
+  flex-wrap: wrap;
+}
+
+.actions > :is(a, button),
+.preview button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.actions > button {
+  gap: 6px;
+}
+
+.preview {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(94vw, 1024px);
+  max-height: 95dvh;
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.preview::backdrop {
+  background-color: rgb(12 26 36 / 76%);
+}
+
+.preview header {
+  padding: 4px 8px 4px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  letter-spacing: -0.04em;
+}
+
+.preview button {
+  width: 44px;
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actions > :is(a, button):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .trigger:hover svg {
+    color: var(--accent);
+  }
+
+  .trigger[aria-expanded="false"]:hover svg {
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trigger svg {
+    transition: color 170ms ease, transform 220ms cubic-bezier(.23, 1, .32, 1);
+  }
+
+  .trigger:focus-visible svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 930px) {
+  .projects {
+    padding-inline-end: 0;
+    min-height: auto;
+  }
+
+  .art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-block-end: 20px;
+  }
+
+  .art[data-collapsed="true"] {
+    display: none;
+  }
+
+  .details p {
+    max-width: 58ch;
+  }
+}
+
+@media (max-width: 400px) {
+  .actions {
+    column-gap: 12px;
+  }
+
+  .actions > :is(a, button) {
+    font-size: 0.875rem;
+  }
+}
+
+/* A stepped wipe across the previous scene, like loading the next screen. */
+.outgoing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: sweep 310ms steps(14) both;
+}
+
+@keyframes sweep {
+  from {
+    clip-path: polygon(-25% 0, 100% 0, 100% 100%, 0% 100%, 0% 80%, -6% 80%, -6% 60%, -12% 60%, -12% 40%, -18% 40%, -18% 20%, -25% 20%);
+  }
+  to {
+    clip-path: polygon(100% 0, 125% 0, 125% 100%, 125% 100%, 125% 80%, 119% 80%, 119% 60%, 113% 60%, 113% 40%, 107% 40%, 107% 20%, 100% 20%);
+  }
+}

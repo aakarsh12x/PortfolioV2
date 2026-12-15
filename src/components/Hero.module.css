@@ -1,0 +1,259 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  height: max(570px, 100svh);
+  overflow: hidden;
+  background: #a3d9ff;
+}
+
+.scene, .art, .scene::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene { z-index: -1; }
+.scene::after {
+  content: "";
+  background: linear-gradient(to top, rgb(3 19 27 / .83), rgb(3 19 27 / .48) 9%, transparent 19%);
+}
+.art img {
+  object-fit: cover;
+  object-position: 65% top;
+}
+.art img + img {
+  opacity: 0;
+  transition: opacity 550ms ease;
+}
+.hero[data-night="true"] .art img + img { opacity: 1; }
+.navbar, .baseline {
+  position: absolute;
+  inset-inline: var(--margin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.navbar {
+  top: clamp(.875rem, 7svh - 1.875rem, 3rem);
+  z-index: 2;
+}
+.links, .actions, .ctas, .controls, .baseline > div {
+  display: flex;
+  align-items: center;
+}
+.links {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: clamp(24px, 3vw, 60px);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.links a {
+  position: relative;
+  padding-block: .7rem;
+}
+.links a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 .45rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s var(--ease);
+}
+.talk {
+  min-height: 47px;
+  font-size: .98rem;
+  gap: .8em;
+  padding-inline: 1.4em;
+}
+.menu { display: none; }
+.menuPanel {
+  position: fixed;
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  inset: 0 0 auto;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 0 0 24px 24px;
+}
+.menuPanel::backdrop { background: rgb(0 15 33 / .48); }
+.menuPanel > div { padding: 1rem var(--margin) 2rem; }
+.menuPanel button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  margin-left: auto;
+}
+.menuPanel nav { display: grid; font-size: 2rem; font-weight: 560; letter-spacing: -.05em; }
+.menuPanel a { padding-block: .35rem; }
+:global(html):has(.menuPanel[open]) { overflow: hidden; }
+
+.intro {
+  position: absolute;
+  top: 53%;
+  transform: translateY(-50%);
+  left: var(--margin);
+  font-size: clamp(5.4rem, min(11.7vw, 18.5svh), 15rem);
+}
+.hero[data-night="true"] .intro p { text-shadow: 0 1px 4px #041240, 0 0 16px #051650; }
+.hero[data-night="false"] .intro p { text-shadow: 0 1px 5px #e5fbff80; }
+@media (min-width: 681px) and (min-aspect-ratio: 4/5), (min-width: 600px) and (max-height: 540px) {
+  .intro::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: 20% -32% -22% -55%;
+    background: radial-gradient(ellipse, #e2f6ffb3 5%, #dcf4ff8f 33%, transparent 69%);
+    transition: opacity .42s ease;
+  }
+  .hero[data-night="true"] .intro::before { opacity: 0; }
+}
+
+.intro h1 {
+  margin-left: -.031em;
+  width: fit-content;
+  position: relative;
+  font: 400 1em/.77 var(--display);
+  letter-spacing: -.019em;
+  color: var(--scene-title);
+  text-shadow: 0 .036em var(--scene-shadow);
+}
+.intro p {
+  margin-top: clamp(24px, 3.5svh, 44px);
+  font-weight: 520;
+  font-size: clamp(1.15rem, min(1.54vw, 3.2svh), 1.85rem);
+  line-height: 1.38;
+  letter-spacing: -.034em;
+}
+.ctas { gap: .35rem; margin-top: clamp(20px, 3.2svh, 40px); }
+.viewWork { margin-right: 12px; }
+.ctas > a:not(.viewWork) {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transition: transform .2s var(--ease);
+}
+.ctas > a:not(.viewWork) svg { stroke-width: 2.05; }
+.baseline {
+  color: white;
+  bottom: max(env(safe-area-inset-bottom), clamp(1.2rem, 3.4svh, 3rem));
+  font-size: .9rem;
+  font-weight: 510;
+  text-shadow: 0 1px 5px #0a203c88;
+}
+.baseline > div:first-child { gap: 8px; margin-left: -2px; }
+.baseline > div:first-child span + span {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 4px;
+}
+.baseline > div:first-child span + span::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.controls { gap: 1.4rem; }
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover::after { transform: scaleX(1); }
+  .viewWork:hover svg { transform: translateY(3px); }
+  .ctas > a:not(.viewWork):hover { transform: translateY(-3px); }
+}
+
+@media (max-aspect-ratio: 5/4) {
+  .scene { background: var(--sky); }
+  .art {
+    top: auto;
+    height: 83%;
+    mask-image: linear-gradient(transparent, black 28%);
+  }
+  .art img { object-position: 70% bottom; }
+  .intro { top: 46%; font-size: 12.6vw; }
+}
+@media (max-width: 820px), (max-height: 540px) {
+  .navbar { top: 1.35rem; }
+  .links { display: none; }
+  .actions { gap: .75rem; }
+  .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -.6rem; }
+  .talk { min-height: 42px; padding-inline: 1.18em; font-size: .92rem; }
+  .navbar > a svg { width: 52px; }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 680px) {
+  .hero { height: max(568px, 100svh); }
+  .intro { top: 20%; transform: none; font-size: min(21.6vw, 11.8svh + .5rem); }
+  .intro p { margin-top: 1.3rem; font-size: clamp(1rem, 4.25vw, 1.26rem); }
+  .art { height: 56%; mask-image: linear-gradient(transparent 4%, black 24%); }
+  /* The original crescent sits under the CTA in the tall crop. */
+  .hero[data-night="true"] .art { mask-image: linear-gradient(transparent 14%, black 29%); }
+  .hero[data-night="true"] .scene::before {
+    content: "";
+    position: absolute;
+    left: 29%;
+    top: 11%;
+    width: clamp(20px, 6vw, 34px);
+    aspect-ratio: 1;
+    background: #fff5c9;
+    mask-image: radial-gradient(circle at 26% 34%, transparent 49%, black 51%);
+    border-radius: 50%;
+  }
+  .art img { object-position: 82% bottom; }
+  .ctas { margin-top: 1.3rem; gap: .1rem; }
+  .viewWork { min-height: 46px; padding-inline: 1.3em; gap: .8em; font-size: .94rem; }
+  .baseline { font-size: .8rem; }
+  .controls { gap: 12px; }
+  .baseline > div:first-child span + span { display: none; }
+  .baseline > div:first-child { gap: 5px; }
+}
+@media (max-height: 620px) and (max-width: 680px) {
+  .navbar { top: .9rem; }
+  .intro { top: 18%; font-size: min(20vw, 11.6svh); }
+  .intro p, .ctas { margin-top: .95rem; }
+  .art { height: 54%; }
+  .baseline { bottom: 6px; }
+}
+@media (max-width: 370px) {
+  .intro p { max-width: 90vw; font-size: .875rem; }
+  .controls { gap: 3px; }
+}
+@media (min-width: 681px) and (max-width: 950px) and (min-aspect-ratio: 4/5) {
+  .intro { top: 47%; font-size: 11.45vw; }
+  .intro p { font-size: 1.03rem; }
+}
+
+/* Give the crescent room under the links at shallow viewport heights. */
+@media (min-aspect-ratio: 5/4) and (max-height: 670px) {
+  .hero[data-night="true"] { background: #041141; }
+  .hero[data-night="true"] .art {
+    top: 14px;
+    mask-image: linear-gradient(transparent, black 6%);
+  }
+}
+@media (min-aspect-ratio: 9/4) and (min-width: 1050px) {
+  .art img { object-position: 65% 67%; }
+}
+@media (max-height: 540px) and (min-width: 600px) {
+  .hero { height: max(370px, 100svh); }
+  .art { height: auto; mask-image: none; top: 0; }
+  .art img { object-position: 64% 45%; }
+  .hero[data-night="true"] .scene::before { display: none; }
+  .hero[data-night="true"] .art { mask-image: linear-gradient(transparent, black 10%); }
+  .navbar { top: .75rem; }
+  .menu { border-radius: 9px; background: var(--ink); color: var(--paper); margin-right: 0; }
+  .intro { top: 51%; transform: translateY(-50%); font-size: min(10vw,18svh); }
+  .intro p { font-size: .96rem; margin-top: .9rem; }
+  .ctas { margin-top: .75rem; }
+  .viewWork { min-height: 42px; font-size: .875rem; }
+  .baseline { bottom: 6px; font-size: .8rem; }
+}

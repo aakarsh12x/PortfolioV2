@@ -1,0 +1,71 @@
+.clouds {
+  --cloud-shade: #dbe8fb;
+  color: #fffff2;
+  position: absolute;
+  inset: 0;
+  opacity: .83;
+  pointer-events: none;
+}
+:global([data-night=true]) .clouds { color: #303a83; --cloud-shade:#171f69; opacity: .68; }
+.clouds svg { position: absolute; height: auto; }
+.high { left: 14%; top: 8%; width: 12%; animation: drift 48s linear infinite alternate; }
+.low { top: 35%; width: 19%; left: -9%; animation: drift 23s linear infinite alternate-reverse; }
+.far { top: 40%; width: 6%; left: 35%; animation: drift 38s linear infinite alternate; }
+.float {
+  position: absolute;
+  left: 48%;
+  top: 21%;
+  width: clamp(52px, 4.65vw, 90px);
+  animation: wander 18s ease-in-out infinite alternate;
+  z-index: 1;
+}
+.balloon { display: block; width: 100%; cursor: pointer; }
+.balloon svg { width: 100%; animation: bob 6.5s ease-in-out infinite; }
+.flame { animation: heat 5s steps(3) infinite; transform-origin: 20px 43px; }
+:global([data-night=true]) .balloon svg { filter: brightness(.83) saturate(1.1) drop-shadow(0 0 14px #ff773478); }
+:global([data-night=true]) .flame { filter: drop-shadow(0 0 3px #ffbe25); }
+.sprig {
+  position: absolute;
+  right: -.02em;
+  width: .32em;
+  height: auto;
+  top: -.11em;
+  overflow: visible;
+  transform-origin: 35% 33%;
+  animation: sprout 640ms steps(7) 350ms both;
+}
+.sway, .flower, .tip { transform-box: fill-box; }
+.sway { transform-origin: bottom center; animation: sway 3.5s steps(6) infinite alternate; }
+.tip { transform-origin: top center; animation: sway 2.8s steps(6) infinite alternate-reverse; }
+.flower { transform-origin: bottom left; animation: sway 4s steps(6) infinite alternate; }
+@media (hover: hover) and (pointer: fine) {
+  .balloon:hover .flame { filter: drop-shadow(0 0 4px #ff982d); }
+  .sprig:hover .flower { animation: dance .58s ease-in-out alternate infinite; }
+}
+@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(9deg); } }
+@keyframes dance { to { transform: rotate(18deg) scale(1.24); } }
+@keyframes sprout { from { transform: scale(.15); opacity: 0; } to { transform: scale(1); opacity:1; } }
+@keyframes drift { to { transform: translateX(16vw); } }
+@keyframes wander { to { transform: translate(6vw, 4vh); } }
+@keyframes bob {
+  0%, 100% { transform: translateY(-5%) rotate(-3deg); }
+  50% { transform: translateY(6%) rotate(3deg); }
+}
+@keyframes heat { 0%, 50%, 80% { transform: scaleY(.5); } 60%, 70% { transform: scaleY(1.4); } }
+@media (max-aspect-ratio: 5/4) { .float { left: 56%; top: 21%; } }
+@media (max-width: 680px), (max-aspect-ratio: 4/5) {
+  .float { left: 77%; width: clamp(40px, 11vw, 70px); top: 18%; }
+  .high { top: 11%; left: 34%; width: 22%; }
+  .low { width: 32%; top: 26%; }
+  .far { width: 23%; left: 51%; top: 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clouds svg, .sprig, .tip, .flower, .sway, .float, .balloon svg, .flame { animation: none; }
+}
+header:not([data-moving]) :is(.clouds svg, .float, .balloon svg, .sway, .tip, .flower, .flame) {
+  animation-play-state: paused;
+}
+
+@media (max-height: 540px) and (min-width: 600px) {
+  .float { top: 24%; left: 49%; width: 42px; }
+}

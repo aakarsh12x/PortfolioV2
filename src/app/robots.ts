@@ -1,14 +1,10 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = 'http://aakarshsingh.in';
-
-    return {
-        rules: {
-            userAgent: '*',
-            allow: '/',
-            disallow: '/private/',
-        },
-        sitemap: `${baseUrl}/sitemap.xml`,
-    };
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: "/private/" },
+    sitemap: "https://www.aakarshsingh.in/sitemap.xml",
+  };
 }

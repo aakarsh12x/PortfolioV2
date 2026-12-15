@@ -1,0 +1,31 @@
+.timeSwitch {
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+}
+.timeSwitch span {
+  border-radius: 2rem;
+  border: 1px solid rgb(255 255 255 / .65);
+  background: rgb(5 22 41 / .4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 65px;
+  height: 33px;
+  padding: 0 9px 0 8px;
+  position: relative;
+}
+.timeSwitch span::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  left: 3px;
+  height: 25px;
+  width: 25px;
+  background: #fff;
+  transition: transform .28s var(--ease);
+}
+.timeSwitch svg { z-index: 1; }
+.timeSwitch[aria-checked="true"] span::before { transform: translateX(32px); }
+.timeSwitch[aria-checked="false"] svg:first-child,
+.timeSwitch[aria-checked="true"] svg:last-child { color: #101f28; }

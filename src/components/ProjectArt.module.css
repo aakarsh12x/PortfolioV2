@@ -1,0 +1,167 @@
+/* All travel distances are in the SVG's native 192 × 144 grid. */
+.scene {
+  --cue: 1.85s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.answer, .leaf, .courier, .signal { opacity: 0; }
+.route { opacity: .76; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .clouds { animation: drift 16s steps(24) infinite alternate; }
+  .birds { animation: glide 8s steps(16) infinite alternate; }
+
+  /* Trace */
+  .lens { animation: scan 4s steps(6) infinite; }
+  .glint, .indicator { animation: sparkle 2s steps(1) infinite; }
+  .steam { animation: steam 2.1s steps(8) infinite; }
+  .steam + .steam { animation-delay: -1.05s; }
+  .scene[data-reacting] .search { animation: found var(--cue) steps(1); }
+  .scene[data-reacting] .answer {
+    transform-origin: 83px 62px;
+    animation: beat var(--cue) steps(3);
+  }
+
+  /* Yuno */
+  .water { animation: drift 1.5s steps(4) infinite alternate; }
+  .route { animation: directions 800ms steps(8) infinite; }
+  .pin { animation: hoverPin 2.4s steps(5) infinite; }
+  .shadow {
+    transform-origin: 95px 108px;
+    animation: shadow 2.4s steps(5) infinite;
+  }
+  .scene[data-reacting] .courier { animation: deliver var(--cue) linear; }
+  .scene[data-reacting] .pin { animation: arrival var(--cue) steps(8); }
+  .scene[data-reacting] .signal {
+    transform-origin: 95px 108px;
+    animation: signal var(--cue) steps(12);
+  }
+
+  /* Meerkat */
+  .eye {
+    transform-origin: 97px 44px;
+    animation: blink 3.9s steps(2) infinite;
+  }
+  .tail {
+    transform-origin: 125px 109px;
+    animation: twitch 4.5s steps(4) infinite;
+  }
+  .head { animation: watch 5.5s steps(3) infinite; }
+  .scene[data-reacting] .head { animation: peek var(--cue) steps(5); }
+  .scene[data-reacting] .leaf { animation: tumble var(--cue) linear; }
+
+  .scene:not([data-playing="true"]) *,
+  :global(body:has(dialog[open])) .scene * {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes drift {
+  from { transform: translateX(-4px); }
+  to { transform: translateX(4px); }
+}
+
+@keyframes glide {
+  from { transform: translate(-7px, 1px); }
+  to { transform: translate(9px, -4px); }
+}
+
+@keyframes scan {
+  0%, 82%, 100% { transform: translate(0, 0); }
+  24% { transform: translate(-8px, -2px); }
+  57% { transform: translate(5px, -3px); }
+}
+
+@keyframes sparkle {
+  24%, 40% { opacity: .15; }
+  30%, 58% { opacity: 1; }
+}
+
+@keyframes steam {
+  0% { opacity: 0; transform: translate(1px, 4px); }
+  30% { opacity: .96; transform: translate(-1px, 0); }
+  65% { opacity: .72; transform: translate(2px, -5px); }
+  100% { opacity: 0; transform: translate(-2px, -11px); }
+}
+
+@keyframes found {
+  0% { opacity: 1; }
+  12% { opacity: 0; }
+  90% { opacity: 1; }
+}
+
+@keyframes beat {
+  0%, 11%, 90%, 100% { opacity: 0; transform: scale(.6); }
+  19%, 49% { opacity: 1; transform: scale(1.2); }
+  28%, 60%, 83% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes directions {
+  to { stroke-dashoffset: -8; }
+}
+
+@keyframes hoverPin {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes shadow {
+  0%, 100% { opacity: .55; transform: scaleX(1); }
+  50% { opacity: .33; transform: scaleX(.75); }
+}
+
+@keyframes deliver {
+  0% { transform: translate(-7px, 87px); opacity: 1; }
+  33% { transform: translate(47px, 87px); }
+  35% { transform: translate(47px, 87px) rotate(90deg); }
+  44% { transform: translate(47px, 101px) rotate(90deg); }
+  46% { transform: translate(47px, 101px); }
+  74%, 79% { transform: translate(95px, 101px); opacity: 1; }
+  82%, 100% { transform: translate(95px, 101px); opacity: 0; }
+}
+
+@keyframes arrival {
+  0%, 51%, 83%, 100% { transform: translateY(0); }
+  73% { transform: translateY(-15px); }
+  89% { transform: translateY(-3px); }
+}
+
+@keyframes signal {
+  0%, 77% { opacity: 0; transform: scale(.35); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes blink {
+  0%, 25%, 29%, 81%, 85%, 100% { transform: scaleY(1); }
+  27%, 83% { transform: scaleY(.16); }
+}
+
+@keyframes twitch {
+  0%, 44%, 56%, 60%, 69%, 100% { transform: rotate(0); }
+  51% { transform: rotate(-16deg); }
+  64% { transform: rotate(-9deg); }
+}
+
+@keyframes watch {
+  0%, 30%, 72%, 100% { transform: translate(0, 0); }
+  39%, 64% { transform: translate(-2px, -2px); }
+}
+
+@keyframes peek {
+  0%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(0, -4px); }
+  37%, 46% { transform: translate(-6px, -2px); }
+  78% { transform: translate(-3px, 4px); }
+}
+
+@keyframes tumble {
+  0% { opacity: 1; transform: translate(46px, -6px); }
+  20% { transform: translate(34px, 14px) rotate(90deg); }
+  37% { transform: translate(55px, 37px) rotate(170deg); }
+  50% { transform: translate(47px, 52px) rotate(280deg); }
+  72% { transform: translate(59px, 84px) rotate(360deg); }
+  92% { opacity: 1; transform: translate(45px, 110px) rotate(500deg); }
+  100% { opacity: 0; transform: translate(49px, 117px) rotate(525deg); }
+}
