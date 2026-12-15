@@ -84,7 +84,7 @@ export const SITE_INFO = {
       },
     ],
     stack: [
-      { label: "AI models & SDKs", items: ["OpenAI", "Anthropic", "Gemini", "Vercel AI SDK", "Llama 3.1"] },
+      { label: "Agentic AI", items: ["Pi agent harness", "Vercel AI SDK", "MCP servers", "Tool orchestration", "Sandboxed execution"] },
       { label: "Web & mobile", items: ["TypeScript", "JavaScript", "React", "Next.js", "React Native", "Tailwind CSS"] },
       { label: "Backend & real-time systems", items: ["Node.js", "Express", "Java", "REST APIs", "Socket.IO", "WebSockets", "Zod"] },
       { label: "Databases & search", items: ["SQL", "PostgreSQL", "MongoDB", "SQLite", "Redis", "PostGIS", "pgvector", "FlexSearch"] },
