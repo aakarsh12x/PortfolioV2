@@ -78,11 +78,6 @@ export const SITE_INFO = {
           "My router sent fewer than 15% of 25,900+ Slack events to the main model. Standardized prompts and tool schemas led to an 85% cache hit rate.",
       },
       {
-        label: "Retrieval-augmented generation (RAG)",
-        description:
-          "Trace searches 9,700+ documents and the live web. I used Llama 3.1 to stream answers with inline citations.",
-      },
-      {
         label: "Semantic search & recommendations",
         description:
           "For Cherry, I encoded each profile as a vector of 37 weighted personality traits, then ranked matches by similarity and distance.",
