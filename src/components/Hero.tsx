@@ -33,7 +33,7 @@ export function Hero() {
         </h1>
         <p>I build AI agents and applications <br />from idea to production.</p>
         <div className={styles.ctas}>
-          <a className={`pill ${styles.viewWork}`} href="#skills">Explore skills <ArrowDown size={19} aria-hidden="true" /></a>
+          <a className={`pill ${styles.viewWork}`} href="#experience">View my work <ArrowDown size={19} aria-hidden="true" /></a>
           {SITE_INFO.contact.socials.map(({ key, href, label }) => (
             <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}>
               {key === "github" ? <Github size={23} /> : <Linkedin size={22} />}
