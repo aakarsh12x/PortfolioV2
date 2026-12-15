@@ -65,7 +65,7 @@ export const SITE_INFO = {
       {
         label: "AI agents & permissions",
         description:
-          "Merlin Agent checks who can read a document before using it in an answer. It completed 99% of 5,643 tracked runs.",
+          "I built Merlin Agent on Pi and added permission checks to every tool call. It completed 99% of 5,643 tracked runs.",
       },
       {
         label: "MCP servers & tool calling",
@@ -84,7 +84,7 @@ export const SITE_INFO = {
       },
     ],
     stack: [
-      { label: "Agentic AI", items: ["Pi agent harness", "Vercel AI SDK", "MCP servers", "Tool orchestration", "Sandboxed execution"] },
+      { label: "Agentic AI", items: ["Pi agent harness", "Vercel AI SDK", "MCP servers", "Tool orchestration", "Agent memory", "Sandboxed execution"] },
       { label: "Web & mobile", items: ["TypeScript", "JavaScript", "React", "Next.js", "React Native", "Tailwind CSS"] },
       { label: "Backend & real-time systems", items: ["Node.js", "Express", "Java", "REST APIs", "Socket.IO", "WebSockets", "Zod"] },
       { label: "Databases & search", items: ["SQL", "PostgreSQL", "MongoDB", "SQLite", "Redis", "PostGIS", "pgvector", "FlexSearch"] },
