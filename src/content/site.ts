@@ -63,9 +63,9 @@ export const SITE_INFO = {
   skills: {
     ai: [
       {
-        label: "AI agents & permissions",
+        label: "AI agent memory",
         description:
-          "I built Merlin Agent on Pi and added permission checks to every tool call. It completed 99% of 5,643 tracked runs.",
+          "I designed Merlin Agent’s memory system to track decisions, owners and deadlines across Slack channels.",
       },
       {
         label: "MCP servers & tool calling",
