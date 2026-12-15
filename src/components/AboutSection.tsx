@@ -16,7 +16,7 @@ export function AboutSection() {
             I’m Aakarsh, a developer from Lucknow studying IT at IIIT Bhopal, class of 2027.
           </p>
           <p>
-            At Foyer Tech, I work on Merlin AI’s mobile app, Thine’s website and the tools my teammates use every day. On campus, I’m vice president of the Entrepreneurship Cell, where I bring founders and students together.
+            At Foyer Tech, I rebuilt and launched the Merlin AI mobile app. I also work on Thine’s website and the tools my teammates use every day. On campus, I’m vice president of the Entrepreneurship Cell, where I bring founders and students together.
           </p>
           <details>
             <summary>Highlights <Plus aria-hidden size={20} /></summary>

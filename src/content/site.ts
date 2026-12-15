@@ -11,7 +11,7 @@ export const SITE_INFO = {
       role: "Software Development Engineer Intern",
       period: "Sep 2026 – Present",
       summary:
-        "I shipped 30+ React Native features for Merlin AI and built Merlin Agent so 60+ teammates could search Slack, Gmail and GitHub. Running permission checks in parallel cut median Slack search time from nine seconds to two.",
+        "I rebuilt and launched the Merlin AI mobile app in React Native. I also built Merlin Agent for 60+ teammates to search Slack, Gmail and GitHub. Running permission checks in parallel cut median Slack search time from nine seconds to two.",
       productWork:
         "For Thine, I built the resource library, added video reviews to the AI notetaker page and set up tracking for App Store links.",
       detail:
