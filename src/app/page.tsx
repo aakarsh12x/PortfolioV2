@@ -1,5 +1,6 @@
 import { TimeOfDay } from "@/components/TimeOfDay";
 import { Hero } from "@/components/Hero";
+import { SkillsSection } from "@/components/SkillsSection";
 import { Work } from "@/components/Work";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { AboutSection } from "@/components/AboutSection";
@@ -12,6 +13,7 @@ export default function Home() {
       <Hero />
       <main>
         <ExperienceSection />
+        <SkillsSection />
         <Work />
         <AboutSection />
       </main>

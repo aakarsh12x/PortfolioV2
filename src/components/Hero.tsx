@@ -31,9 +31,9 @@ export function Hero() {
           {SITE_INFO.lastName}
           <Sprig />
         </h1>
-        <p>Full-stack &amp; AI engineer at Merlin AI.<br /> I built Cherry for 10,000+ monthly users.</p>
+        <p>I build AI agents and full-stack apps<br />at Foyer Tech (Merlin AI &amp; Thine).</p>
         <div className={styles.ctas}>
-          <a className={`pill ${styles.viewWork}`} href="#experience">Explore work <ArrowDown size={19} aria-hidden="true" /></a>
+          <a className={`pill ${styles.viewWork}`} href="#skills">Explore skills <ArrowDown size={19} aria-hidden="true" /></a>
           {SITE_INFO.contact.socials.map(({ key, href, label }) => (
             <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}>
               {key === "github" ? <Github size={23} /> : <Linkedin size={22} />}

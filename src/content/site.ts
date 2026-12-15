@@ -7,12 +7,15 @@ export const SITE_INFO = {
     {
       id: "foyer",
       company: "Foyer Tech",
+      products: ["Merlin AI", "Thine"],
       role: "Software Development Engineer Intern",
       period: "Sep 2026 – Present",
       summary:
-        "I built Merlin Agent so 60+ teammates could find answers across Slack, email and code. It completed 99% of 5,643 tracked runs. Running permission checks in parallel brought median Slack search time down from nine seconds to two.",
+        "I shipped 30+ React Native features for Merlin AI and built Merlin Agent so 60+ teammates could search Slack, Gmail and GitHub. Running permission checks in parallel cut median Slack search time from nine seconds to two.",
+      productWork:
+        "For Thine, I built the resource library, added video reviews to the AI notetaker page and set up tracking for App Store links.",
       detail:
-        "I was also the sole engineer on Cadence, which gives coding assistants access to 112 media models, and Loupe, a creator search tool that replaced the team’s spreadsheets.",
+        "I was the sole engineer on Cadence, which connects coding assistants to 112 media models, and Loupe, a creator search tool that replaced the team’s spreadsheets.",
       point: [51.8, 16.3],
     },
     {
@@ -31,7 +34,7 @@ export const SITE_INFO = {
       role: "Founding Engineer",
       period: "Jan – Jun 2026",
       summary:
-        "As Cherry’s only engineer, I built the dating app, website and backend. The app reached 10,000 monthly users. To suggest matches, I compared profiles across 37 personality traits and factored in distance.",
+        "As Cherry’s only engineer, I built the React Native app, Next.js website and Node.js backend for 10,000+ monthly users. To suggest matches, I compared profiles across 37 personality traits and factored in distance.",
       detail:
         "The backend handled 250,000 nearby searches a day in under 200 ms at peak traffic. Caching and batching requests cut the AWS bill by 60%.",
       point: [66.3, 39.8],
@@ -57,14 +60,40 @@ export const SITE_INFO = {
       point: [51.4, 86],
     },
   ],
-  about: {
-    stackGroups: [
-      { label: "Languages", items: ["TypeScript", "JavaScript", "Java", "SQL"] },
-      { label: "Interfaces", items: ["React", "Next.js", "React Native", "Tailwind CSS"] },
-      { label: "Backend", items: ["Node.js", "Express", "Socket.IO", "Zod"] },
-      { label: "Data", items: ["PostgreSQL", "MongoDB", "SQLite", "Redis"] },
-      { label: "Cloud", items: ["Google Cloud", "AWS", "Cloudflare", "Docker", "Kubernetes"] },
-      { label: "AI", items: ["MCP", "RAG", "OpenAI", "Anthropic", "Gemini", "Vercel AI SDK"] },
+  skills: {
+    ai: [
+      {
+        label: "AI agents & permissions",
+        description:
+          "Merlin Agent checks who can read a document before using it in an answer. It completed 99% of 5,643 tracked runs.",
+      },
+      {
+        label: "MCP servers & tool calling",
+        description:
+          "I built Cadence, a Model Context Protocol server that gives Claude Code and Codex 47 tools for video, image and audio generation.",
+      },
+      {
+        label: "LLM routing & prompt caching",
+        description:
+          "My router sent fewer than 15% of 25,900+ Slack events to the main model. Standardized prompts and tool schemas led to an 85% cache hit rate.",
+      },
+      {
+        label: "Retrieval-augmented generation (RAG)",
+        description:
+          "Trace searches 9,700+ documents and the live web. I used Llama 3.1 to stream answers with inline citations.",
+      },
+      {
+        label: "Semantic search & recommendations",
+        description:
+          "For Cherry, I encoded each profile as a vector of 37 weighted personality traits, then ranked matches by similarity and distance.",
+      },
+    ],
+    stack: [
+      { label: "AI models & SDKs", items: ["OpenAI", "Anthropic", "Gemini", "Vercel AI SDK", "Llama 3.1"] },
+      { label: "Web & mobile", items: ["TypeScript", "JavaScript", "React", "Next.js", "React Native", "Tailwind CSS"] },
+      { label: "Backend & real-time systems", items: ["Node.js", "Express", "Java", "REST APIs", "Socket.IO", "WebSockets", "Zod"] },
+      { label: "Databases & search", items: ["SQL", "PostgreSQL", "MongoDB", "SQLite", "Redis", "PostGIS", "pgvector", "FlexSearch"] },
+      { label: "Cloud, testing & delivery", items: ["Google Cloud", "AWS", "Cloudflare", "Docker", "Kubernetes", "GitHub Actions", "Vitest"] },
     ],
   },
   contact: {

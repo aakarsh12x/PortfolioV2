@@ -55,7 +55,7 @@
   line-height: 1.58;
   text-wrap: pretty;
 }
-.bio h2, .intro, .bio a, .bio summary, .bio dt { color: var(--ink); }
+.bio h2, .intro, .bio a, .bio summary { color: var(--ink); }
 .intro {
   margin: clamp(26px, 2.5vw, 50px) 0 1.15rem;
   font-size: clamp(1.6rem, 2.45vw, 2.9rem);
@@ -77,8 +77,7 @@
 .bio summary::-webkit-details-marker { display: none; }
 .bio summary svg { transition: transform 200ms var(--ease); }
 .bio details[open] summary svg { transform: rotate(45deg); }
-.bio ul, .bio dl { display: grid; gap: .7rem; margin-bottom: 1.35rem; font-size: .95em; }
-.bio dl > div { display: grid; grid-template-columns: 7.7em 1fr; }
+.bio ul { display: grid; gap: .7rem; margin-bottom: 1.35rem; font-size: .95em; }
 .bio li { padding-left: 1em; position: relative; }
 .bio li::before { content: ""; position: absolute; left: 0; top: .65em; width: 5px; height: 5px; background: var(--accent); }
 .bio li a { text-decoration: underline; text-underline-offset: 3px; }
@@ -97,5 +96,4 @@
     grid-column: 2; grid-row: 1; margin-top: 0; max-width: 158px;
     justify-self: end; border-width: 4px; box-shadow: 0 5px var(--photo-shadow);
   }
-  .bio dl > div { display: block; }
 }

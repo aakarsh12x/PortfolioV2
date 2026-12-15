@@ -10,6 +10,7 @@ function Links({ onFollow }: { onFollow?: () => void }) {
   return (
     <>
       <a onClick={onFollow} href="#experience">Experience</a>
+      <a onClick={onFollow} href="#skills">Skills</a>
       <a onClick={onFollow} href="#work">Projects</a>
       <a onClick={onFollow} href="#about">About</a>
       <Link onClick={onFollow} href="/garden">Playground</Link>

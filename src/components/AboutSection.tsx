@@ -16,16 +16,8 @@ export function AboutSection() {
             I’m Aakarsh, a developer from Lucknow studying IT at IIIT Bhopal, class of 2027.
           </p>
           <p>
-            At Merlin AI, I split my time between building tools for my teammates and shipping features in the mobile app. On campus, I’m vice president of the Entrepreneurship Cell, where I bring founders and students together.
+            At Foyer Tech, I work on Merlin AI’s mobile app, Thine’s website and the tools my teammates use every day. On campus, I’m vice president of the Entrepreneurship Cell, where I bring founders and students together.
           </p>
-          <details>
-            <summary>Tools I work with <Plus aria-hidden size={20} /></summary>
-            <dl>
-              {SITE_INFO.about.stackGroups.map(({ label, items }) => (
-                <div key={label}><dt>{label}</dt><dd>{items.join(", ")}</dd></div>
-              ))}
-            </dl>
-          </details>
           <details>
             <summary>Highlights <Plus aria-hidden size={20} /></summary>
             <ul>

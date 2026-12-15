@@ -59,13 +59,17 @@ export function ExperienceSection() {
             </nav>
           </div>
           <ol ref={list} className={styles.list}>
-            {jobs.map(({ id, company, period, role, summary, detail }, i) => (
-              <li key={id} id={id} data-current={current === i}>
-                <div className={styles.period}>{period}</div>
-                <h3>{company}</h3>
-                <p className={styles.role}>{role}</p>
-                <p>{summary}</p>
-                {detail && <p>{detail}</p>}
+            {jobs.map((job, i) => (
+              <li key={job.id} id={job.id} data-current={current === i}>
+                <div className={styles.period}>{job.period}</div>
+                <h3>
+                  {job.company}
+                  {"products" in job && <span className={styles.products}>{job.products.join(" & ")}</span>}
+                </h3>
+                <p className={styles.role}>{job.role}</p>
+                <p>{job.summary}</p>
+                {"productWork" in job && <p>{job.productWork}</p>}
+                {job.detail && <p>{job.detail}</p>}
               </li>
             ))}
           </ol>

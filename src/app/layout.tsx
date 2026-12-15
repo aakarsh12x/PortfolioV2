@@ -28,7 +28,7 @@ const mono = localFont({
 
 const title = "Aakarsh Singh — Full-stack & AI Engineer";
 const description =
-  "I build AI agents at Foyer Tech and built Cherry for 10,000+ monthly users. Explore my work on Merlin AI, Cherry and Trace.";
+  "Full-stack and AI engineer at Foyer Tech working on Merlin AI and Thine. Explore my skills in AI agents, React Native, TypeScript, databases and cloud infrastructure.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.aakarshsingh.in"),

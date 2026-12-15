@@ -1,6 +1,6 @@
 # Aakarsh Singh’s portfolio
 
-A Next.js portfolio with a day and night mountain view, an interactive map of five engineering roles, illustrated projects, a cabin workspace by the window and a separate ASCII garden. It exports to a static site.
+A Next.js portfolio with a day and night mountain view, an interactive map of five roles, a skills section with examples of AI engineering work, illustrated projects, a cabin workspace by the window and a separate ASCII garden. It exports to a static site.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Open [localhost:3000](http://localhost:3000). Open [the garden](http://localhost
 
 ## Edit the portfolio
 
-- Update roles, contact links and skills in `src/content/site.ts`. A role’s `point` gives its horizontal and vertical position on the map as percentages.
+- Update roles, contact links and skills in `src/content/site.ts`. The Skills section and structured data share the same examples and tools. A role’s `point` gives its horizontal and vertical position on the map as percentages.
 - Update project copy, technology lists and links in `src/content/projects.ts`. The illustrations live in `src/components/ProjectArt.tsx`.
 - Edit the introduction in `src/components/Hero.tsx` and the biography in `src/components/AboutSection.tsx`.
 - The home page and garden routes live under `src/app/`. Shared type and color settings are in `src/app/globals.css`, with layout rules in the component CSS modules.
